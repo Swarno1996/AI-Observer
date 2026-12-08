@@ -7,7 +7,7 @@ python3 scripts/observer.py init                     # ~/.observer/graph.json
 claude mcp add ai-observer -- python3 /path/to/ai-observer/scripts/observer.py serve
 ```
 
-Optional prompt hook, so every request is searched before Claude sees it (prints nothing when nothing matches). In `~/.claude/settings.json`:
+Optional prompt hook, so every request is searched before Claude sees it and a message that may correct Claude gets a note to check the evidence first (prints nothing when neither applies). In `~/.claude/settings.json`:
 
 ```json
 {"hooks": {"UserPromptSubmit": [{"hooks": [

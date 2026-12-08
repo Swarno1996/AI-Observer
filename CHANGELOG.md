@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0, 8 December 2026
+
+- Restored from 0.1, which the 2.0 rewrite had dropped: the signs of a correction ("no", "wrong", "again", "I said"), "be careful is not a rule", the starting guard by kind of mistake (`ask` for scope, `check` for facts, `note` otherwise), and `compact` with a cap on active lessons. `compact` now keeps the merged lesson's rule instead of dropping it.
+- A correction is a sign, not proof: the skill checks the evidence before agreeing, and when the evidence says it was right it shows it once and asks; a rule the user still wants is stored as their preference.
+- Detector in code (`correction_signals`): the Claude Code hook and `chat.py` add one note to a message that sounds like a correction. Nothing is recorded by the detector itself.
+- Asking before writing: autonomy `ask`, `ask-new` or `report`, earned by tier and judgement (accepted proposals against declined ones), shown in the search header, and pinnable by the user. New op `decline`, new op `autonomy`, new field `asked`; the memory ledger gains `proposals:` and `autonomy:` lines.
+- New status RETIRED for lessons compact removes.
+- 32 tests.
+
 ## 2.1.1, 8 December 2026
 
 - The README, the ops reference and this changelog credit the graph method to Atlas Mapper and name only what the code takes from it: the token budgeted query, the event log, and the ai-blueprint export with Atlas Mapper's node ids (checked: the ids match Atlas Mapper's `node_id`, and its `validate` passes on an export).

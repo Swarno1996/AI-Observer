@@ -6,9 +6,9 @@
 
 | Op | Required | Optional | Effect |
 |---|---|---|---|
-| `record` | `triggers`, `mistake`, `rule` | `guard` (default ask), `about`, `source` (user or observed) | new lesson `L<n>`; user: CONFIRMED, observed: INFERRED |
-| `amend` | `id`, `reason` | `rule`, `mistake`, `guard`, `triggers`, `about` | changes a lesson, keeps the old wording in `versions` |
-| `supersede` | `id`, `reason`, `triggers`, `mistake`, `rule` | `guard`, `about` | new lesson replaces the old one, inherits its saves, relapses and versions; old one becomes SUPERSEDED |
+| `record` | `triggers`, `mistake`, `rule` | `guard` (default ask), `about`, `source` (user or observed), `asked` | new lesson `L<n>`; user: CONFIRMED, observed: INFERRED |
+| `amend` | `id`, `reason` | `rule`, `mistake`, `guard`, `triggers`, `about`, `asked` | changes a lesson, keeps the old wording in `versions` |
+| `supersede` | `id`, `reason`, `triggers`, `mistake`, `rule` | `guard`, `about`, `asked` | new lesson replaces the old one, inherits its saves, relapses and versions; old one becomes SUPERSEDED |
 | `save` | `id` | `note` | the lesson prevented a repeat; INFERRED becomes CONFIRMED after two saves |
 | `relapse` | `id` | `add_triggers`, `rule`, `note` | the mistake happened anyway; guard rises one step (note, check, ask, stop); streak resets |
 | `confirm` | `id` | | user confirms an INFERRED lesson or pattern |
@@ -16,11 +16,30 @@
 | `entity` | `name` | `aliases`, `confusable_with` | a project or thing the user names; `confusable_with` links two names that get mixed up |
 | `pattern` | `text`, `triggers` | `source` | how the user works. Trigger `*` matches every request: keep at most two |
 
-`about` and `confusable_with` take names; entities are created when first named.
+| `decline` | `text` | `reason` | the user said no to a proposed write; nothing is recorded but the refusal, which lowers judgement |
+| `autonomy` | `mode` | | pin how freely the model writes: `ask`, `ask-new`, `report`, or `auto` to let it follow tier and judgement |
+
+`about` and `confusable_with` take names; entities are created when first named. `"asked": true` marks a write the user approved before it was made; it counts toward judgement.
+
+## Noticing and asking
+
+`correction_signals` (used by `hook` and `chat.py`) flags messages that may correct the model: "no" at the start, "wrong", "again", "I said", "why did you", "not what I asked", undo or revert, "that's not right", "you changed / broke / deleted / forgot / ignored / missed / skipped / dropped", "still broken", "doesn't work", "mistake". A flag adds one note asking the model to check the evidence first; it never records anything by itself.
+
+| Autonomy | Needs | The model |
+|---|---|---|
+| `ask` | the start | shows the exact line and writes only after a yes |
+| `ask-new` | tier 3, 10 proposals, judgement 80% | writes saves and relapses itself, asks for new lessons, amends and supersedes |
+| `report` | tier 5, 20 proposals, judgement 90% | writes and reports each change |
+
+Judgement = accepted proposals / (accepted + declined). A run of declines drops autonomy back to `ask`.
+
+## Compact
+
+`observer.py compact` prints a plan and changes nothing; `--write` applies it. A lesson whose triggers all sit inside another lesson's triggers merges into that lesson (the other fires whenever it does): its rule is appended with "also:", its saves and relapses move over, and it becomes SUPERSEDED. Then, above `--cap` active lessons (default 150), the oldest lessons that never fired become RETIRED.
 
 ## Graph
 
-`graph.json` holds nodes (lessons `L`, patterns `P`, entities `e:`), edges (`confusable_with`, `supersedes`) and an event log. Statuses: CONFIRMED (user said it, or it held twice), INFERRED (Claude concluded it) and REJECTED come from the Observer app; SUPERSEDED is added here for lessons replaced by a broader one.
+`graph.json` holds nodes (lessons `L`, patterns `P`, entities `e:`), edges (`confusable_with`, `supersedes`) and an event log. Statuses: CONFIRMED (user said it, or it held twice), INFERRED (Claude concluded it) and REJECTED come from the Observer app; SUPERSEDED (replaced by a broader lesson) and RETIRED (never fired, removed by compact) are added here.
 
 Search returns only the part of the graph a request needs, inside a token budget (default 300, estimated at four characters a token), the way Atlas Mapper's `query` returns only the lines a question needs:
 
@@ -56,12 +75,13 @@ Stats in `state.json`: memory (active lessons), insight (confirmed patterns), ad
 
 ## Memory file fallback (no shell, no MCP)
 
-One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat. One line per active lesson, an `xp:` line, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
+One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat. One line per active lesson, an `xp:` line, a `proposals:` line (accepted and declined), an optional `autonomy:` pin, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
 
 ```
 - [stated] xp: 30
+- [stated] proposals: a4 d1
 - [stated] L2 | stop | update mapper; improve atlas | short prompt changed two linked repos | for any linked repo pair, ask which one before editing | s3 r1 | 2026-12-08
 - [stated] P1 | pattern | * | writes long, loosely structured prompts and sometimes short ones
 ```
 
-Apply ops by editing lines with the same rules: `record` adds a line and 10 xp, `save` raises `s` and adds 5 xp, `relapse` raises `r` and moves the guard up a step, `amend` rewrites the rule. `observer.py state --ledger FILE` computes level and tier from such a file, and `observer.py import-ledger FILE` turns it into a graph. This path reads the whole ledger, so keep it under 40 lines.
+Apply ops by editing lines with the same rules, asking first as the autonomy says: `record` adds a line and 10 xp (and one accepted proposal when the user approved it, one declined when they refused), `save` raises `s` and adds 5 xp, `relapse` raises `r` and moves the guard up a step, `amend` rewrites the rule. `observer.py state --ledger FILE` computes level and tier from such a file, and `observer.py import-ledger FILE` turns it into a graph. This path reads the whole ledger, so keep it under 40 lines.

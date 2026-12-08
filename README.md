@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.1.1-9a2a1c?style=flat" alt="Version 2.1.1" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.0-9a2a1c?style=flat" alt="Version 2.2.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
@@ -33,7 +33,7 @@ Measured on an example store of 80 lessons, 12 projects and 2 patterns (`example
 | the same lessons as a flat ledger | about 6,100 |
 | one `search` for a request that touches a project | 245 to 311 |
 | one `search` for an unrelated request | 32 |
-| SKILL.md, read when the skill loads | about 980 |
+| SKILL.md, read when the skill loads | about 1,300 |
 | the MCP tool list | about 270 |
 
 ## Lessons that change
@@ -46,6 +46,25 @@ Knowledge gets corrected, so lessons do too:
 - `reject` retires a lesson that was wrong.
 
 Lessons the user states start CONFIRMED. Lessons Claude concludes on its own (a loop it broke, a fix it found) start INFERRED and show with a `?` until they hold twice or the user confirms them.
+
+## Noticing a mistake, and asking before writing
+
+A correction is a sign, not proof; the person can be wrong too. So nothing is recorded just because someone said "wrong":
+
+1. **Notice.** In Claude Code (the prompt hook) and the chat bridge, a small detector in code flags messages that sound like a correction: "no", "wrong", "again", "I said", "why did you", "not what I asked", undo or revert, and a few more. It costs nothing until it fires, and then adds one note. On claude.ai, where there is no hook, the same signs are listed in the skill.
+2. **Check.** The model looks at the evidence: the build, the file, the output, what was said before.
+3. **Decide.** Its own mistake: it fixes it and proposes the lesson. The evidence says it was right: it shows the evidence once and asks; if you still want the rule, it is stored as your preference, not as its mistake. Unclear: one question.
+4. **Ask before writing.** At first every write to the record is shown as the exact line and waits for your yes, edit or no.
+
+The asking shrinks as trust is earned. Every yes and no is counted; judgement is the share of proposals you accepted.
+
+| Autonomy | Earned by | Asks for |
+|---|---|---|
+| ask | the start | every write |
+| ask-new | tier III, 10 proposals, judgement 80% | new lessons and changes; saves and relapses are written and reported |
+| report | tier V, 20 proposals, judgement 90% | nothing; each change is reported in one sentence and can be undone |
+
+A run of refusals drops it back to asking, and "always ask" pins it there.
 
 ## Rewards and tiers
 

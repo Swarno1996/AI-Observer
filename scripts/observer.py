@@ -25,6 +25,7 @@ Helpers
   hook                      Claude Code UserPromptSubmit hook (prompt JSON on stdin)
   export --out f.json       ai-blueprint for Atlas Mapper (map, validate, merge)
   import-ledger ledger.md   bring in a ledger file (0.1 format or the memory file format)
+  compact [--write]         merge lessons whose triggers sit inside another's, retire idle ones over the cap
 
 Store: --home, else $OBSERVER_HOME, else ~/.observer   (graph.json, state.json)
 Standard library only. Python 3.8 or newer.
@@ -39,7 +40,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 GUARDS = ["note", "check", "ask", "stop"]
 ACTIVE = ("CONFIRMED", "INFERRED")
 REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5, "amend": 3, "supersede": 3,
@@ -47,6 +48,15 @@ REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5,
 # tier gates: (tier, min level, min discipline, min saves)
 TIERS = [(5, 15, 0.90, 40), (4, 10, 0.80, 15), (3, 6, 0.70, 5), (2, 3, 0.50, 1), (1, 1, 0.0, 0)]
 SHORT_PROMPT_WORDS = 20
+CAP_LESSONS = 150                                   # active lessons before compact retires idle ones
+AUTONOMY = ("auto", "ask", "ask-new", "report")
+# signs that a message may be correcting the model: a sign, not proof (the user can be wrong too)
+SIGNALS = [(r"^\W*no\b", "no"), (r"\bwrong\b", "wrong"), (r"\bagain\b", "again"), (r"\bi said\b", "I said"),
+           (r"\bwhy did you\b", "why did you"), (r"\bnot what i (asked|wanted|meant|said)\b", "not what I asked"),
+           (r"\b(undo|revert|roll ?back)\b", "undo"), (r"\bthat'?s not (right|it|correct|true)\b", "that's not right"),
+           (r"\byou (changed|broke|deleted|removed|forgot|ignored|missed|skipped|dropped)\b", "you changed something"),
+           (r"\b(still|it'?s) (broken|failing|wrong)\b", "still broken"), (r"\bdoes(n'?t| not) work\b", "doesn't work"),
+           (r"\bmistake\b", "mistake")]
 STOP = set("a an the to of and or in on for with my your this that it is be do please can could would "
            "should i we you me us our just".split())
 
@@ -84,7 +94,7 @@ class Store:
 
 def empty_graph():
     return {"schema": "ai-observer/2", "created": now(), "nodes": {}, "edges": [], "events": [],
-            "counters": {"L": 0, "P": 0}, "xp": 0, "streak": 0, "best_streak": 0}
+            "counters": {"L": 0, "P": 0}, "xp": 0, "streak": 0, "best_streak": 0, "autonomy": "auto"}
 
 
 # ------------------------------------------------------------------ words and matching
@@ -124,9 +134,39 @@ def stats(g):
     amends = sum(1 for e in g["events"] if e["type"] in ("amend", "supersede"))
     patterns = sum(1 for n in nodes if n["kind"] == "pattern" and n["status"] == "CONFIRMED")
     tried = saves + relapses
+    accepted = sum(1 for e in g["events"] if e.get("asked"))
+    declined = sum(1 for e in g["events"] if e["type"] == "decline")
+    proposed = accepted + declined
     return {"memory": len(lessons), "insight": patterns, "adaptability": amends, "saves": saves,
             "relapses": relapses, "discipline": round(saves / tried, 2) if tried else None,
-            "streak": g.get("streak", 0), "best_streak": g.get("best_streak", 0)}
+            "streak": g.get("streak", 0), "best_streak": g.get("best_streak", 0),
+            "proposals": proposed, "accepted": accepted,
+            "judgement": round(accepted / proposed, 2) if proposed else None}
+
+
+def autonomy(g):
+    """How freely the model may write: ask before every write, ask only for new lessons, or write and report.
+    Earned by tier (which already needs discipline) and by judgement: the share of proposals the user accepted."""
+    pin = g.get("autonomy", "auto")
+    if pin != "auto":
+        return pin
+    st, t = stats(g), tier(g)
+    n, j = st["proposals"], st["judgement"] or 0
+    if t >= 5 and n >= 20 and j >= 0.9:
+        return "report"
+    if t >= 3 and n >= 10 and j >= 0.8:
+        return "ask-new"
+    return "ask"
+
+
+def correction_signals(text):
+    low = text.lower()
+    return [label for rx, label in SIGNALS if re.search(rx, low)]
+
+
+SIGNAL_NOTE = ("OBSERVER: this message may correct you (%s). A sign, not proof: check the evidence (the build, "
+               "the file, the output, what the user said before). If it was your mistake, fix it and propose the lesson; "
+               "if the evidence says you were right, show it once and ask; if unclear, ask one question.")
 
 
 def tier(g):
@@ -150,7 +190,7 @@ def state(g):
     last = g["events"][-1] if g["events"] else None
     return {"schema": "observer-state/1", "updated": now(), "xp": g["xp"], "level": level(g["xp"]),
             "next_level_xp": 20 * level(g["xp"]) ** 2, "tier": tier(g), "next_tier": next_tier_needs(g),
-            "stats": stats(g), "last_event": last}
+            "stats": stats(g), "autonomy": autonomy(g), "last_event": last}
 
 
 # ------------------------------------------------------------------ search
@@ -215,7 +255,8 @@ def search(g, request, budget=300):
     if not lessons and not patterns and not confusable:
         return ""
     st = state(g)
-    lines.append("OBSERVER level %d tier %d | %d lesson(s), %d pattern(s)" % (st["level"], st["tier"], len(lessons), len(patterns)))
+    lines.append("OBSERVER level %d tier %d autonomy %s | %d lesson(s), %d pattern(s)" % (
+        st["level"], st["tier"], st["autonomy"], len(lessons), len(patterns)))
     for i in lessons:
         n = g["nodes"][i]
         mark = "" if n["status"] == "CONFIRMED" else "?"
@@ -242,9 +283,11 @@ def search(g, request, budget=300):
 # ------------------------------------------------------------------ execute
 
 OP_FIELDS = {
-    "record": {"required": ["triggers", "mistake", "rule"], "optional": ["guard", "about", "source", "title"]},
-    "amend": {"required": ["id", "reason"], "optional": ["rule", "mistake", "guard", "triggers", "about"]},
-    "supersede": {"required": ["id", "reason", "triggers", "mistake", "rule"], "optional": ["guard", "about"]},
+    "record": {"required": ["triggers", "mistake", "rule"], "optional": ["guard", "about", "source", "title", "asked"]},
+    "amend": {"required": ["id", "reason"], "optional": ["rule", "mistake", "guard", "triggers", "about", "asked"]},
+    "supersede": {"required": ["id", "reason", "triggers", "mistake", "rule"], "optional": ["guard", "about", "asked"]},
+    "decline": {"required": ["text"], "optional": ["reason"]},
+    "autonomy": {"required": ["mode"], "optional": []},
     "save": {"required": ["id"], "optional": ["note"]},
     "relapse": {"required": ["id"], "optional": ["add_triggers", "rule", "note"]},
     "confirm": {"required": ["id"], "optional": []},
@@ -275,12 +318,16 @@ def check_op(g, op, pending_ids):
             return "no node %s" % op["id"]
         if n and kind in ("amend", "supersede", "save", "relapse") and n["kind"] != "lesson":
             return "%s works on lessons, %s is a %s" % (kind, op["id"], n["kind"])
-        if n and n["status"] in ("REJECTED", "SUPERSEDED") and kind != "confirm":
+        if n and n["status"] in ("REJECTED", "SUPERSEDED", "RETIRED") and kind != "confirm":
             return "%s is %s; record a new lesson instead" % (op["id"], n["status"])
     if op.get("guard") and op["guard"] not in GUARDS:
         return "guard must be one of %s" % ", ".join(GUARDS)
     if op.get("source") and op["source"] not in ("user", "observed"):
         return "source must be user or observed"
+    if "asked" in op and not isinstance(op["asked"], bool):
+        return "asked must be true or false"
+    if kind == "autonomy" and op["mode"] not in AUTONOMY:
+        return "mode must be one of %s" % ", ".join(AUTONOMY)
     for f in ("triggers", "about", "aliases", "confusable_with", "add_triggers"):
         if f in op and not isinstance(op[f], list):
             return "%s must be a list" % f
@@ -325,6 +372,8 @@ def apply_op(g, op, log):
         ev = {"type": etype, "id": nid, "at": t, "xp": xp}
         if note:
             ev["note"] = note
+        if op.get("asked"):
+            ev["asked"] = True                         # the user approved this write before it was made
         g["events"].append(ev)
         log.append("%s %s%s" % (etype, nid, (" +%d xp" % xp) if xp else ""))
 
@@ -340,6 +389,13 @@ def apply_op(g, op, log):
                            "status": "CONFIRMED" if src == "user" else "INFERRED", "source": src, "created": t}
         event("pattern", pid, REWARD["pattern"] if src == "user" else 0)
         return pid
+    if kind == "decline":
+        event("decline", "", 0, (op["text"] + (" / " + op["reason"] if op.get("reason") else ""))[:300])
+        return ""
+    if kind == "autonomy":
+        g["autonomy"] = op["mode"]
+        log.append("autonomy %s" % op["mode"])
+        return ""
     if kind == "entity":
         eid = ent_id(op["name"])
         n = g["nodes"].setdefault(eid, {"kind": "entity", "name": op["name"], "aliases": [], "status": "CONFIRMED",
@@ -434,6 +490,56 @@ def execute(g, ops):
     return True, log
 
 
+# ------------------------------------------------------------------ compact (restored from 0.1)
+
+def compact_plan(g, cap=CAP_LESSONS):
+    """Merge a lesson whose triggers are all contained in another's (the other fires whenever it does),
+    then, over the cap, retire the oldest lessons that never fired. Returns the plan; nothing changes yet."""
+    active = [(i, n) for i, n in sorted(g["nodes"].items()) if n["kind"] == "lesson" and n["status"] in ACTIVE]
+    plan, merged = [], set()
+    for i, n in active:
+        for j, o in active:
+            if i != j and j not in merged and set(n["triggers"]) < set(o["triggers"]):
+                plan.append(("merge", i, j))
+                merged.add(i)
+                break
+    left = [(i, n) for i, n in active if i not in merged]
+    idle = sorted([(i, n) for i, n in left if not n.get("saves") and not n.get("relapses")],
+                  key=lambda x: x[1].get("updated", ""))
+    for i, _ in idle[:max(0, len(left) - cap)]:
+        plan.append(("retire", i, None))
+    return plan
+
+
+def apply_compact(g, plan):
+    t = now()
+    for act, i, j in plan:
+        n = g["nodes"][i]
+        if act == "merge":
+            o = g["nodes"][j]
+            o["saves"] = o.get("saves", 0) + n.get("saves", 0)
+            o["relapses"] = o.get("relapses", 0) + n.get("relapses", 0)
+            o.setdefault("versions", []).append(dict(snapshot(o), at=t, reason="merged %s in" % i))
+            if n["rule"] not in o["rule"]:
+                o["rule"] = o["rule"] + "; also: " + n["rule"]  # keep the smaller lesson's rule, do not drop it
+            n["status"], n["superseded_by"], n["updated"] = "SUPERSEDED", j, t
+            g["edges"].append({"src": j, "rel": "supersedes", "dst": i, "at": t})
+            g["events"].append({"type": "compact", "id": i, "at": t, "xp": 0, "note": "merged into " + j})
+        else:
+            n["status"], n["updated"] = "RETIRED", t
+            g["events"].append({"type": "compact", "id": i, "at": t, "xp": 0, "note": "retired: never fired"})
+
+
+def describe_plan(g, plan):
+    out = []
+    for act, i, j in plan:
+        if act == "merge":
+            out.append("merge %s into %s: every trigger of %s is also a trigger of %s" % (i, j, i, j))
+        else:
+            out.append("retire %s: never fired since %s" % (i, g["nodes"][i].get("updated", "")[:10]))
+    return "\n".join(out) or "nothing to compact"
+
+
 # ------------------------------------------------------------------ report, show, export, import
 
 def report(g):
@@ -500,7 +606,7 @@ def export(g, sensitivity="internal"):
                       "confidence": "stated" if n.get("source", "user") == "user" else "observed",
                       "sensitivity": sensitivity,
                       "provenance": [{"type": "session", "ref": "ai-observer " + nid, "date": n.get("created", t)[:7]}]})
-        ledger.append({"seq": len(ledger) + 1, "at": t, "op": "retire" if n.get("status") in ("REJECTED", "SUPERSEDED")
+        ledger.append({"seq": len(ledger) + 1, "at": t, "op": "retire" if n.get("status") in ("REJECTED", "SUPERSEDED", "RETIRED")
                        else "add", "node": bid, "note": "ai-observer %s %s" % (nid, n.get("status", ""))})
     rels = {"supersedes": "replaces", "confusable_with": "related"}
     for e in g["edges"]:
@@ -520,15 +626,22 @@ def export(g, sensitivity="internal"):
 LEDGER_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)\s*$")
 PATTERN_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(P\d+) \| pattern \| (.*?) \| (.*?)\s*$")
 XP_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?xp:\s*(\d+)")
+PROPOSALS_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?proposals:\s*a(\d+)\s+d(\d+)")
+AUTONOMY_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?autonomy:\s*([a-z-]+)")
 
 
 def import_ledger(g, path):
     """Read a ledger file (0.1 format, or the memory file format with '- [stated] ' in front of each line)."""
-    ops, counts, xp = [], [], None
+    ops, counts, xp, proposals, pin = [], [], None, None, None
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             s = line.strip()
             m, p, x = LEDGER_LINE.match(s), PATTERN_LINE.match(s), XP_LINE.match(s)
+            pr, au = PROPOSALS_LINE.match(s), AUTONOMY_LINE.match(s)
+            if pr:
+                proposals = (int(pr.group(1)), int(pr.group(2)))
+            if au and au.group(1) in AUTONOMY:
+                pin = au.group(1)
             if m:
                 _, guard, trig, mistake, rule, sv, rl, _ = m.groups()
                 ops.append({"op": "record", "guard": guard if guard in GUARDS else "ask", "mistake": mistake,
@@ -546,6 +659,12 @@ def import_ledger(g, path):
             g["nodes"][lid]["saves"], g["nodes"][lid]["relapses"] = sv, rl
         if xp is not None:
             g["xp"] = xp
+        if proposals:
+            t = now()
+            g["events"] += [{"type": "ledger", "id": "", "at": t, "xp": 0, "asked": True} for _ in range(proposals[0])]
+            g["events"] += [{"type": "decline", "id": "", "at": t, "xp": 0} for _ in range(proposals[1])]
+        if pin:
+            g["autonomy"] = pin
     return ok, log
 
 
@@ -636,21 +755,21 @@ def call_tool(store, name, args, persona_dir=None):
 
 PROTOCOL_PROMPT = """You have an AI Observer: a record of your past mistakes, their fixes and how this user works.
 Before acting on a request that changes something, call search with the request. Follow each lesson's guard: NOTE follow the rule; CHECK verify it first; ASK confirm scope in one line before changing anything; STOP change nothing until the user answers. A ? after an id marks an inferred lesson.
-If the same error happens twice, stop, say what was tried, search with the error text, then change approach or ask. Never try a third identical attempt.
-After the user corrects you, call execute with a record op: triggers are the words the user will type next time; the rule is an exact action or check. When a lesson prevented a repeat, execute save; when the mistake happened anyway, execute relapse; when a lesson needs to be more precise, execute amend with a reason.
-Tell the user in one sentence what was recorded."""
+If the same error happens twice, stop, say what was tried, search with the error text, then change approach or ask.
+A correction from the user is a sign, not proof. Check the evidence first. If it was your mistake, fix it and propose the lesson; if the evidence says you were right, show it once and ask; if unclear, ask one question.
+The search header shows your autonomy. ask: show the exact lesson you would write and execute it only after a yes, with "asked": true; on a no, execute decline. ask-new: record saves and relapses yourself, ask for new lessons and changes. report: write and report each change in one sentence."""
 
 PROTOCOL_PROMPT_NO_TOOLS = """You have an AI Observer: a record of your past mistakes, their fixes and how this user works.
 Lessons that apply to a request arrive in a system message headed "Observer lessons". Follow each lesson's guard: NOTE follow the rule; CHECK verify it first; ASK confirm scope in one line before changing anything; STOP change nothing until the user answers.
 If the same error happens twice, stop, say what was tried, then change approach or ask.
-When the user corrects you, say in one line the lesson you would record (words that should trigger it, the mistake, the rule), so the user can save it."""
+A correction from the user is a sign, not proof: check the evidence first. If it was your mistake, fix it and propose the lesson in one line (words that should trigger it, the mistake, the rule) so the user can save it with /lesson; if the evidence says you were right, show it once and ask."""
 
 
 def agents_snippet(script):
     return """## AI Observer
 
 Before acting on a request that changes files, run `python3 %s search "<the request>"` and follow each guard (NOTE follow, CHECK verify first, ASK confirm scope in one line, STOP wait for the user).
-After the user corrects a mistake, record it: `python3 %s execute '[{"op":"record","triggers":["words the user will type"],"mistake":"what went wrong","rule":"exact action that prevents it","guard":"ask"}]'`.
+A correction is a sign, not proof: check the evidence first. If it was a mistake, fix it, show the user the lesson you would record, and only after a yes run `python3 %s execute '[{"op":"record","triggers":["words the user will type"],"mistake":"what went wrong","rule":"exact action that prevents it","guard":"ask","asked":true}]'`.
 When a lesson prevented a repeat run `execute '{"op":"save","id":"L1"}'`; when it happened anyway run `execute '{"op":"relapse","id":"L1"}'`.
 Same error twice: stop, search with the error text, change approach or ask.
 """ % (script, script)
@@ -824,6 +943,7 @@ def main():
     s = sub.add_parser("export"); s.add_argument("--out", default="observer.blueprint.json")
     s.add_argument("--sensitivity", default="internal", choices=["personal", "internal", "public"])
     sub.add_parser("import-ledger").add_argument("file")
+    s = sub.add_parser("compact"); s.add_argument("--cap", type=int, default=CAP_LESSONS); s.add_argument("--write", action="store_true")
     s = sub.add_parser("serve")
     s.add_argument("--http", type=int, metavar="PORT", help="serve MCP and REST over HTTP instead of stdio")
     s.add_argument("--host", default="127.0.0.1")
@@ -869,8 +989,21 @@ def main():
         except ValueError:
             return
         out = search(store.load(), req, a.budget)
+        sig = correction_signals(req)
+        if sig:
+            out = (out + "\n" if out else "") + SIGNAL_NOTE % ", ".join(sig)
         if out:
             print(out)
+    elif a.cmd == "compact":
+        g = store.load()
+        plan = compact_plan(g, a.cap)
+        print(describe_plan(g, plan))
+        if plan and a.write:
+            apply_compact(g, plan)
+            store.save()
+            print("written")
+        elif plan:
+            print("(plan only: show it to the user, then run again with --write)")
     else:
         g = store.load()
         if a.cmd == "search":

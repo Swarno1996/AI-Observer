@@ -10,11 +10,11 @@ Two calls, never the whole store. Search before acting, execute after.
 
 ## Where the calls go
 
-Use the first that exists: MCP tools `search` and `execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `observer.py execute '<json>'`; else the memory file `observer-ledger.md` (such as `/areas/observer-ledger.md`), read once per chat (format in `references/ops.md`); to get level and tier from it, run `observer.py state --ledger` on a copy. Never reread other memory files to recover lessons.
+First that exists: MCP tools `search`/`execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `execute '<json>'`; else the memory file `observer-ledger.md` (such as `/areas/observer-ledger.md`), read once per chat (format and `state --ledger` in `references/ops.md`). Never reread other memory files to recover lessons.
 
 ## Before acting
 
-Search with the user's request. The result lists only what applies: lessons with their guard, user patterns, and names that are easily confused. Apply each guard:
+Search with the user's request; it returns only the lessons, patterns and easily confused names that apply. Apply each guard:
 
 - `NOTE` follow the rule. `CHECK` verify it holds first. `ASK` confirm scope in one line before changing anything. `STOP` change nothing until the user answers.
 - A `?` after an id marks an INFERRED lesson: apply it, but say so if it decides anything.
@@ -24,6 +24,17 @@ Search with the user's request. The result lists only what applies: lessons with
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
 
+## Noticing a mistake
+
+Signs: the user corrects you ("no", "wrong", "again", "I said", "why did you", "not what I asked"), asks to undo or revert, the same error comes back, or you redo a step. In Claude Code and the chat bridge a detector flags such messages; elsewhere watch for them yourself.
+
+A sign is not proof; the user can be wrong too. Check before you agree:
+
+1. Look at the evidence: the build, the file, the output, what the user said earlier.
+2. Your mistake: fix it, then propose the lesson.
+3. The evidence says you were right: show it once and ask. Record nothing unless the user still wants the rule; then it is their preference (`pattern`), not your mistake.
+4. Unclear: ask one question.
+
 ## Before you write about the work
 
 Before a README, changelog, doc, answer or commit message names a source, a method, a number or a feature, open the build and check it is there: grep the code, run the command, read the file.
@@ -32,25 +43,33 @@ Before a README, changelog, doc, answer or commit message names a source, a meth
 - Every number comes from a run you can point to.
 - Say what is new as new; do not borrow a name for it.
 
-## After
+## After: writing to the record
 
-Execute one batch. Pick the op that fits what happened:
+The search header shows your autonomy, earned by tier and by judgement (the share of your proposals the user accepted):
+
+- `ask`: show the exact line you would write; execute it only after a yes, with `"asked": true`. On an edit, write the edited line; on a no, execute `decline` with the proposal. Nothing is written without a yes.
+- `ask-new`: write saves and relapses yourself and report them; still ask for new lessons, amends and supersedes.
+- `report`: write, and report each change in one sentence; the user undoes with `reject`.
+
+"Always ask" from the user pins it: `{"op":"autonomy","mode":"ask"}`. Execute one batch per task. Pick the op that fits what happened:
 
 | Happened | Op |
 |---|---|
-| user corrected a mistake | `record` (source user, starts CONFIRMED) |
-| you broke a loop or found a fix after failing | `record` with `"source": "observed"` (INFERRED until it holds twice or the user confirms) |
+| you made a mistake (checked above) | `record` |
+| you broke a loop or found a fix after failing | `record` with `"source": "observed"` |
 | a matched guard prevented the mistake | `save` |
-| the mistake happened despite its lesson | `relapse` (guard rises one step; add the triggers that were missed) |
-| new information makes a lesson more precise | `amend` with a reason (old wording kept as a version) |
+| the mistake happened despite its lesson | `relapse`, adding the triggers that were missed |
+| new information makes a lesson more precise | `amend` with a reason |
 | a lesson was wrong or is replaced by a broader one | `supersede` with a reason, or `reject` |
-| a name the user uses for a project, or two names easily mixed up | `entity` with aliases and `confusable_with` |
+| a project name, or two names easily mixed up | `entity` with `aliases`, `confusable_with` |
 | how the user works, stated by them | `pattern` |
 
 Example: `[{"op":"record","triggers":["update mapper"],"about":["Atlas Mapper"],"mistake":"short prompt changed two repos","rule":"ask which repo before editing","guard":"ask"}]`. Full fields: `references/ops.md`.
 
-Rules for a good lesson: triggers are the words the user will type next time; the rule is an action or check precise enough to follow without this chat; one lesson per mistake (amend, do not duplicate). Show the result line of the execute call to the user in one sentence.
+Rules for a good lesson: triggers are the words the user will type next time; the rule is an action or check precise enough to follow without this chat ("be careful" is not a rule); one lesson per mistake (amend, do not duplicate). Start the guard at `ask` when scope was the problem, `check` when a fact or state was, `note` otherwise. Show the result line of the execute call to the user in one sentence.
+
+Keep it small: when search often runs over budget, run `observer.py compact` and show its plan before `--write`.
 
 ## Growth
 
-Every execute returns xp, level and tier changes. Rewards come only from recorded events; tiers also need discipline (saves against relapses), so a relapse can lower the tier. State is written to `state.json`; the personality skill (repo Swarno1996/Personality) reads it to give the growth a voice. This skill has no voice of its own.
+Execute returns xp, level and tier changes. Rewards come only from recorded events; tiers also need discipline (saves against relapses), so a relapse can lower the tier. `state.json` feeds the personality skill (repo Swarno1996/Personality); this skill has no voice of its own.

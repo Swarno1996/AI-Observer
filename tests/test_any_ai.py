@@ -173,7 +173,10 @@ class ChatBridgeTests(unittest.TestCase):
                                   timeout=60).stdout
             self.assertIn("Recorded", out2)
         srv.shutdown()
+        first_turn = MockModel.requests[0]["messages"]
+        self.assertTrue(any(m["role"] == "system" and "may correct you" in m["content"] for m in first_turn))
         last_turn = MockModel.requests[-2]["messages"]
+        self.assertFalse(any("may correct you" in m["content"] for m in last_turn if m["role"] == "system"))
         self.assertTrue(any(m["role"] == "system" and "Observer lessons" in m["content"] and "L1" in m["content"]
                             for m in last_turn))
         if has_persona:

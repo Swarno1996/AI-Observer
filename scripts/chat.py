@@ -90,6 +90,9 @@ class Session:
         msgs = [{"role": "system", "content": self.system}] + self.history[-2 * self.a.keep:]
         if lessons:
             msgs.append({"role": "system", "content": "Observer lessons for this request:\n" + lessons})
+        sig = ob.correction_signals(text)
+        if sig:                                        # a sign, not proof: the model checks before it records
+            msgs.append({"role": "system", "content": ob.SIGNAL_NOTE % ", ".join(sig)})
         msgs.append({"role": "user", "content": text})
         notes, reply = [], None
         for _ in range(MAX_TOOL_ROUNDS):
@@ -123,7 +126,8 @@ class Session:
         before = ob.state(self.store.load())
         if cmd == "/lesson" and len(parts) >= 3:
             op = {"op": "record", "triggers": [t.strip() for t in parts[0].split(";") if t.strip()],
-                  "mistake": parts[1], "rule": parts[2], "guard": parts[3] if len(parts) > 3 and parts[3] else "ask"}
+                  "mistake": parts[1], "rule": parts[2], "guard": parts[3] if len(parts) > 3 and parts[3] else "ask",
+                  "asked": True}
             out = ob.call_tool(self.store, "execute", {"ops": [op]})[0]
         elif cmd in ("/save", "/relapse") and rest.strip():
             out = ob.call_tool(self.store, "execute", {"ops": [{"op": cmd[1:], "id": rest.strip()}]})[0]
