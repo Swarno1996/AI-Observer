@@ -1,0 +1,2176 @@
+{
+ "schema": "ai-observer/2",
+ "created": "2026-12-08T13:11:17Z",
+ "nodes": {
+  "e:billing-api": {
+   "kind": "entity",
+   "name": "Billing API",
+   "aliases": [
+    "billing"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:web-app": {
+   "kind": "entity",
+   "name": "Web App",
+   "aliases": [
+    "web"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:docs-site": {
+   "kind": "entity",
+   "name": "Docs Site",
+   "aliases": [
+    "docs"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:mobile-app": {
+   "kind": "entity",
+   "name": "Mobile App",
+   "aliases": [
+    "mobile"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:data-pipeline": {
+   "kind": "entity",
+   "name": "Data Pipeline",
+   "aliases": [
+    "data"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:auth-service": {
+   "kind": "entity",
+   "name": "Auth Service",
+   "aliases": [
+    "auth"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:design-system": {
+   "kind": "entity",
+   "name": "Design System",
+   "aliases": [
+    "design"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:marketing-site": {
+   "kind": "entity",
+   "name": "Marketing Site",
+   "aliases": [
+    "marketing"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:cli-tool": {
+   "kind": "entity",
+   "name": "CLI Tool",
+   "aliases": [
+    "cli"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:infra": {
+   "kind": "entity",
+   "name": "Infra",
+   "aliases": [
+    "infra"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:analytics": {
+   "kind": "entity",
+   "name": "Analytics",
+   "aliases": [
+    "analytics"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "e:search-service": {
+   "kind": "entity",
+   "name": "Search Service",
+   "aliases": [
+    "search"
+   ],
+   "status": "CONFIRMED",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "L1": {
+   "kind": "lesson",
+   "triggers": [
+    "document routes"
+   ],
+   "mistake": "a request to document the routes of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the routes, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L2": {
+   "kind": "lesson",
+   "triggers": [
+    "document changelog"
+   ],
+   "mistake": "a request to document the changelog of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the changelog, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L3": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate styles"
+   ],
+   "mistake": "a request to migrate the styles of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the styles, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L4": {
+   "kind": "lesson",
+   "triggers": [
+    "fix routes"
+   ],
+   "mistake": "a request to fix the routes of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the routes, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L5": {
+   "kind": "lesson",
+   "triggers": [
+    "release routes"
+   ],
+   "mistake": "a request to release the routes of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the routes, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L6": {
+   "kind": "lesson",
+   "triggers": [
+    "test cache"
+   ],
+   "mistake": "a request to test the cache of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the cache, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L7": {
+   "kind": "lesson",
+   "triggers": [
+    "refactor routes"
+   ],
+   "mistake": "a request to refactor the routes of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you refactor the routes, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L8": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy cache"
+   ],
+   "mistake": "a request to deploy the cache of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the cache, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L9": {
+   "kind": "lesson",
+   "triggers": [
+    "document schema"
+   ],
+   "mistake": "a request to document the schema of Docs Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the schema, name Docs Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:docs-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L10": {
+   "kind": "lesson",
+   "triggers": [
+    "fix changelog"
+   ],
+   "mistake": "a request to fix the changelog of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the changelog, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L11": {
+   "kind": "lesson",
+   "triggers": [
+    "test logs"
+   ],
+   "mistake": "a request to test the logs of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the logs, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L12": {
+   "kind": "lesson",
+   "triggers": [
+    "document changelog"
+   ],
+   "mistake": "a request to document the changelog of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the changelog, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L13": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate schema"
+   ],
+   "mistake": "a request to migrate the schema of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the schema, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L14": {
+   "kind": "lesson",
+   "triggers": [
+    "update tests"
+   ],
+   "mistake": "a request to update the tests of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the tests, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L15": {
+   "kind": "lesson",
+   "triggers": [
+    "fix dependencies"
+   ],
+   "mistake": "a request to fix the dependencies of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the dependencies, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L16": {
+   "kind": "lesson",
+   "triggers": [
+    "document env vars"
+   ],
+   "mistake": "a request to document the env vars of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the env vars, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L17": {
+   "kind": "lesson",
+   "triggers": [
+    "test styles"
+   ],
+   "mistake": "a request to test the styles of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the styles, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L18": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy tests"
+   ],
+   "mistake": "a request to deploy the tests of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the tests, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L19": {
+   "kind": "lesson",
+   "triggers": [
+    "refactor logs"
+   ],
+   "mistake": "a request to refactor the logs of Analytics also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you refactor the logs, name Analytics as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:analytics"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L20": {
+   "kind": "lesson",
+   "triggers": [
+    "document styles"
+   ],
+   "mistake": "a request to document the styles of CLI Tool also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the styles, name CLI Tool as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:cli-tool"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L21": {
+   "kind": "lesson",
+   "triggers": [
+    "update cache"
+   ],
+   "mistake": "a request to update the cache of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the cache, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L22": {
+   "kind": "lesson",
+   "triggers": [
+    "fix readme"
+   ],
+   "mistake": "a request to fix the readme of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the readme, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L23": {
+   "kind": "lesson",
+   "triggers": [
+    "release readme"
+   ],
+   "mistake": "a request to release the readme of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the readme, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L24": {
+   "kind": "lesson",
+   "triggers": [
+    "test config"
+   ],
+   "mistake": "a request to test the config of Web App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the config, name Web App as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:web-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L25": {
+   "kind": "lesson",
+   "triggers": [
+    "test dependencies"
+   ],
+   "mistake": "a request to test the dependencies of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the dependencies, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L26": {
+   "kind": "lesson",
+   "triggers": [
+    "document styles"
+   ],
+   "mistake": "a request to document the styles of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the styles, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L27": {
+   "kind": "lesson",
+   "triggers": [
+    "document env vars"
+   ],
+   "mistake": "a request to document the env vars of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the env vars, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L28": {
+   "kind": "lesson",
+   "triggers": [
+    "review build"
+   ],
+   "mistake": "a request to review the build of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the build, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L29": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy readme"
+   ],
+   "mistake": "a request to deploy the readme of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the readme, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L30": {
+   "kind": "lesson",
+   "triggers": [
+    "review schema"
+   ],
+   "mistake": "a request to review the schema of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the schema, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L31": {
+   "kind": "lesson",
+   "triggers": [
+    "fix styles"
+   ],
+   "mistake": "a request to fix the styles of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the styles, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L32": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy env vars"
+   ],
+   "mistake": "a request to deploy the env vars of Docs Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the env vars, name Docs Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:docs-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L33": {
+   "kind": "lesson",
+   "triggers": [
+    "refactor dependencies"
+   ],
+   "mistake": "a request to refactor the dependencies of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you refactor the dependencies, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L34": {
+   "kind": "lesson",
+   "triggers": [
+    "review dependencies"
+   ],
+   "mistake": "a request to review the dependencies of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the dependencies, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L35": {
+   "kind": "lesson",
+   "triggers": [
+    "review readme"
+   ],
+   "mistake": "a request to review the readme of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the readme, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L36": {
+   "kind": "lesson",
+   "triggers": [
+    "fix dependencies"
+   ],
+   "mistake": "a request to fix the dependencies of CLI Tool also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the dependencies, name CLI Tool as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:cli-tool"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L37": {
+   "kind": "lesson",
+   "triggers": [
+    "update tests"
+   ],
+   "mistake": "a request to update the tests of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the tests, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L38": {
+   "kind": "lesson",
+   "triggers": [
+    "review tests"
+   ],
+   "mistake": "a request to review the tests of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the tests, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L39": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy dependencies"
+   ],
+   "mistake": "a request to deploy the dependencies of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the dependencies, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L40": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy dependencies"
+   ],
+   "mistake": "a request to deploy the dependencies of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the dependencies, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L41": {
+   "kind": "lesson",
+   "triggers": [
+    "refactor schema"
+   ],
+   "mistake": "a request to refactor the schema of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you refactor the schema, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L42": {
+   "kind": "lesson",
+   "triggers": [
+    "rename changelog"
+   ],
+   "mistake": "a request to rename the changelog of Analytics also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the changelog, name Analytics as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:analytics"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L43": {
+   "kind": "lesson",
+   "triggers": [
+    "rename styles"
+   ],
+   "mistake": "a request to rename the styles of Analytics also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the styles, name Analytics as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:analytics"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L44": {
+   "kind": "lesson",
+   "triggers": [
+    "release schema"
+   ],
+   "mistake": "a request to release the schema of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the schema, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L45": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy env vars"
+   ],
+   "mistake": "a request to deploy the env vars of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the env vars, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L46": {
+   "kind": "lesson",
+   "triggers": [
+    "release tests"
+   ],
+   "mistake": "a request to release the tests of Analytics also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the tests, name Analytics as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:analytics"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L47": {
+   "kind": "lesson",
+   "triggers": [
+    "rename config"
+   ],
+   "mistake": "a request to rename the config of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the config, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L48": {
+   "kind": "lesson",
+   "triggers": [
+    "rename env vars"
+   ],
+   "mistake": "a request to rename the env vars of Docs Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the env vars, name Docs Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:docs-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L49": {
+   "kind": "lesson",
+   "triggers": [
+    "fix dependencies"
+   ],
+   "mistake": "a request to fix the dependencies of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the dependencies, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L50": {
+   "kind": "lesson",
+   "triggers": [
+    "document cache"
+   ],
+   "mistake": "a request to document the cache of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the cache, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L51": {
+   "kind": "lesson",
+   "triggers": [
+    "fix routes"
+   ],
+   "mistake": "a request to fix the routes of Docs Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the routes, name Docs Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:docs-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L52": {
+   "kind": "lesson",
+   "triggers": [
+    "fix build"
+   ],
+   "mistake": "a request to fix the build of Analytics also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the build, name Analytics as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:analytics"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L53": {
+   "kind": "lesson",
+   "triggers": [
+    "test cache"
+   ],
+   "mistake": "a request to test the cache of Docs Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the cache, name Docs Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:docs-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L54": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate styles"
+   ],
+   "mistake": "a request to migrate the styles of Web App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the styles, name Web App as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:web-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L55": {
+   "kind": "lesson",
+   "triggers": [
+    "update changelog"
+   ],
+   "mistake": "a request to update the changelog of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the changelog, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L56": {
+   "kind": "lesson",
+   "triggers": [
+    "rename logs"
+   ],
+   "mistake": "a request to rename the logs of Web App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the logs, name Web App as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:web-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L57": {
+   "kind": "lesson",
+   "triggers": [
+    "document changelog"
+   ],
+   "mistake": "a request to document the changelog of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you document the changelog, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L58": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate schema"
+   ],
+   "mistake": "a request to migrate the schema of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the schema, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L59": {
+   "kind": "lesson",
+   "triggers": [
+    "rename styles"
+   ],
+   "mistake": "a request to rename the styles of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the styles, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L60": {
+   "kind": "lesson",
+   "triggers": [
+    "rename cache"
+   ],
+   "mistake": "a request to rename the cache of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the cache, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L61": {
+   "kind": "lesson",
+   "triggers": [
+    "rename styles"
+   ],
+   "mistake": "a request to rename the styles of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the styles, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L62": {
+   "kind": "lesson",
+   "triggers": [
+    "fix routes"
+   ],
+   "mistake": "a request to fix the routes of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the routes, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L63": {
+   "kind": "lesson",
+   "triggers": [
+    "rename cache"
+   ],
+   "mistake": "a request to rename the cache of Marketing Site also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you rename the cache, name Marketing Site as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:marketing-site"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L64": {
+   "kind": "lesson",
+   "triggers": [
+    "test styles"
+   ],
+   "mistake": "a request to test the styles of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the styles, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L65": {
+   "kind": "lesson",
+   "triggers": [
+    "test config"
+   ],
+   "mistake": "a request to test the config of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you test the config, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L66": {
+   "kind": "lesson",
+   "triggers": [
+    "release styles"
+   ],
+   "mistake": "a request to release the styles of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the styles, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L67": {
+   "kind": "lesson",
+   "triggers": [
+    "review logs"
+   ],
+   "mistake": "a request to review the logs of Design System also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the logs, name Design System as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:design-system"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L68": {
+   "kind": "lesson",
+   "triggers": [
+    "release cache"
+   ],
+   "mistake": "a request to release the cache of Billing API also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you release the cache, name Billing API as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:billing-api"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L69": {
+   "kind": "lesson",
+   "triggers": [
+    "fix routes"
+   ],
+   "mistake": "a request to fix the routes of CLI Tool also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you fix the routes, name CLI Tool as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:cli-tool"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L70": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate styles"
+   ],
+   "mistake": "a request to migrate the styles of Mobile App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the styles, name Mobile App as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:mobile-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L71": {
+   "kind": "lesson",
+   "triggers": [
+    "update schema"
+   ],
+   "mistake": "a request to update the schema of Web App also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the schema, name Web App as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:web-app"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L72": {
+   "kind": "lesson",
+   "triggers": [
+    "review build"
+   ],
+   "mistake": "a request to review the build of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the build, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L73": {
+   "kind": "lesson",
+   "triggers": [
+    "deploy schema"
+   ],
+   "mistake": "a request to deploy the schema of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you deploy the schema, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "check",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L74": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate config"
+   ],
+   "mistake": "a request to migrate the config of Search Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the config, name Search Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "ask",
+   "about": [
+    "e:search-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L75": {
+   "kind": "lesson",
+   "triggers": [
+    "update cache"
+   ],
+   "mistake": "a request to update the cache of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the cache, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L76": {
+   "kind": "lesson",
+   "triggers": [
+    "review dependencies"
+   ],
+   "mistake": "a request to review the dependencies of CLI Tool also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the dependencies, name CLI Tool as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:cli-tool"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L77": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate env vars"
+   ],
+   "mistake": "a request to migrate the env vars of Infra also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the env vars, name Infra as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:infra"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L78": {
+   "kind": "lesson",
+   "triggers": [
+    "review changelog"
+   ],
+   "mistake": "a request to review the changelog of Data Pipeline also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you review the changelog, name Data Pipeline as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:data-pipeline"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L79": {
+   "kind": "lesson",
+   "triggers": [
+    "update build"
+   ],
+   "mistake": "a request to update the build of Auth Service also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you update the build, name Auth Service as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:auth-service"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "L80": {
+   "kind": "lesson",
+   "triggers": [
+    "migrate config"
+   ],
+   "mistake": "a request to migrate the config of CLI Tool also changed a neighbouring project and skipped the check that would have caught it",
+   "rule": "before you migrate the config, name CLI Tool as the only target, run its checks, and ask if another project is involved",
+   "guard": "note",
+   "about": [
+    "e:cli-tool"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "saves": 0,
+   "relapses": 0,
+   "versions": [],
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
+  },
+  "P1": {
+   "kind": "pattern",
+   "text": "writes long loosely structured prompts; short prompts lose scope",
+   "triggers": [
+    "*"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "created": "2026-12-08T13:11:17Z"
+  },
+  "P2": {
+   "kind": "pattern",
+   "text": "prefers a diagnostic before any fix",
+   "triggers": [
+    "fix"
+   ],
+   "status": "CONFIRMED",
+   "source": "user",
+   "created": "2026-12-08T13:11:17Z"
+  }
+ },
+ "edges": [
+  {
+   "src": "e:docs-site",
+   "rel": "confusable_with",
+   "dst": "e:marketing-site",
+   "at": "2026-12-08T13:11:17Z"
+  },
+  {
+   "src": "e:web-app",
+   "rel": "confusable_with",
+   "dst": "e:mobile-app",
+   "at": "2026-12-08T13:11:17Z"
+  }
+ ],
+ "events": [
+  {
+   "type": "record",
+   "id": "L1",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L2",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L3",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L4",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L5",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L6",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L7",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L8",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L9",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L10",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L11",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L12",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L13",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L14",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L15",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L16",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L17",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L18",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L19",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L20",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L21",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L22",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L23",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L24",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L25",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L26",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L27",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L28",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L29",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L30",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L31",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L32",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L33",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L34",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L35",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L36",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L37",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L38",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L39",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L40",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L41",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L42",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L43",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L44",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L45",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L46",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L47",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L48",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L49",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L50",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L51",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L52",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L53",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L54",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L55",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L56",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L57",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L58",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L59",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L60",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L61",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L62",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L63",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L64",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L65",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L66",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L67",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L68",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L69",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L70",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L71",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L72",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L73",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L74",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L75",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L76",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L77",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L78",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L79",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "record",
+   "id": "L80",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 10
+  },
+  {
+   "type": "pattern",
+   "id": "P1",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 4
+  },
+  {
+   "type": "pattern",
+   "id": "P2",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 4
+  },
+  {
+   "type": "level_up",
+   "id": "",
+   "at": "2026-12-08T13:11:17Z",
+   "xp": 0,
+   "note": "7"
+  }
+ ],
+ "counters": {
+  "L": 80,
+  "P": 2
+ },
+ "xp": 808,
+ "streak": 0,
+ "best_streak": 0
+}

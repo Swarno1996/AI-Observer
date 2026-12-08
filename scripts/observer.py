@@ -1,0 +1,671 @@
+#!/usr/bin/env python3
+"""AI Observer: a small graph of mistakes, fixes and user patterns that Claude
+searches before acting and updates after, instead of rereading memory.
+
+Two entry points, like Cloudflare's Code Mode MCP server (search, execute):
+
+  search   "<request>"     the scoped subgraph this request needs, inside a token budget
+  execute  '<json ops>'    record, amend, supersede, save, relapse, confirm, reject,
+                           entity, pattern; validated as a batch, applied together
+
+Helpers
+  init                      create the store
+  state                     level, tier, stats (also written to state.json after every execute)
+  report                    report.md for people: stats, hotspots, open items, history
+  show <id>                 one node with its version history
+  hook                      Claude Code UserPromptSubmit hook (prompt JSON on stdin)
+  export --out f.json       ai-blueprint for Atlas Mapper (map, validate, merge)
+  import-ledger ledger.md   bring in an Observer 0.1 ledger
+  serve                     MCP server over stdio with the tools search, execute, state
+
+Store: --home, else $OBSERVER_HOME, else ~/.observer   (graph.json, state.json)
+Standard library only. Python 3.8 or newer.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+
+VERSION = "2.0.0"
+GUARDS = ["note", "check", "ask", "stop"]
+ACTIVE = ("CONFIRMED", "INFERRED")
+REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5, "amend": 3, "supersede": 3,
+          "pattern": 4, "relapse": 0, "reject": 0}
+# tier gates: (tier, min level, min discipline, min saves)
+TIERS = [(5, 15, 0.90, 40), (4, 10, 0.80, 15), (3, 6, 0.70, 5), (2, 3, 0.50, 1), (1, 1, 0.0, 0)]
+SHORT_PROMPT_WORDS = 20
+STOP = set("a an the to of and or in on for with my your this that it is be do please can could would "
+           "should i we you me us our just".split())
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ------------------------------------------------------------------ store
+
+class Store:
+    def __init__(self, home):
+        self.home = os.path.expanduser(home)
+        self.path = os.path.join(self.home, "graph.json")
+        self.g = None
+
+    def exists(self):
+        return os.path.exists(self.path)
+
+    def load(self):
+        if not self.exists():
+            raise SystemExit("no store at %s; run: observer.py init" % self.path)
+        with open(self.path, encoding="utf-8") as fh:
+            self.g = json.load(fh)
+        return self.g
+
+    def save(self):
+        os.makedirs(self.home, exist_ok=True)
+        for name, data in (("graph.json", self.g), ("state.json", state(self.g))):
+            tmp = os.path.join(self.home, name + ".tmp")
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, indent=1, ensure_ascii=False)
+            os.replace(tmp, os.path.join(self.home, name))
+
+
+def empty_graph():
+    return {"schema": "ai-observer/2", "created": now(), "nodes": {}, "edges": [], "events": [],
+            "counters": {"L": 0, "P": 0}, "xp": 0, "streak": 0, "best_streak": 0}
+
+
+# ------------------------------------------------------------------ words and matching
+
+def stem(w):
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > len(suf) + 2 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def words(text):
+    return set(stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP)
+
+
+def phrase_in(phrase, ws):
+    p = words(phrase)
+    return bool(p) and p <= ws
+
+
+def est_tokens(s):
+    return (len(s) + 3) // 4
+
+
+# ------------------------------------------------------------------ scoring
+
+def level(xp):
+    return 1 + int(math.isqrt(max(xp, 0) // 20))
+
+
+def stats(g):
+    nodes = g["nodes"].values()
+    lessons = [n for n in nodes if n["kind"] == "lesson" and n["status"] in ACTIVE]
+    counted = [n for n in nodes if n["kind"] == "lesson" and n["status"] != "SUPERSEDED"]  # successor carries counts
+    saves = sum(n.get("saves", 0) for n in counted)
+    relapses = sum(n.get("relapses", 0) for n in counted)
+    amends = sum(1 for e in g["events"] if e["type"] in ("amend", "supersede"))
+    patterns = sum(1 for n in nodes if n["kind"] == "pattern" and n["status"] == "CONFIRMED")
+    tried = saves + relapses
+    return {"memory": len(lessons), "insight": patterns, "adaptability": amends, "saves": saves,
+            "relapses": relapses, "discipline": round(saves / tried, 2) if tried else None,
+            "streak": g.get("streak", 0), "best_streak": g.get("best_streak", 0)}
+
+
+def tier(g):
+    st, lv = stats(g), level(g["xp"])
+    disc = st["discipline"] if st["discipline"] is not None else 1.0
+    for t, min_lv, min_disc, min_saves in TIERS:
+        if lv >= min_lv and disc >= min_disc and st["saves"] >= min_saves:
+            return t
+    return 1
+
+
+def next_tier_needs(g):
+    t = tier(g)
+    for tt, min_lv, min_disc, min_saves in sorted(TIERS):
+        if tt == t + 1:
+            return {"tier": tt, "level": min_lv, "discipline": min_disc, "saves": min_saves}
+    return None
+
+
+def state(g):
+    last = g["events"][-1] if g["events"] else None
+    return {"schema": "observer-state/1", "updated": now(), "xp": g["xp"], "level": level(g["xp"]),
+            "next_level_xp": 20 * level(g["xp"]) ** 2, "tier": tier(g), "next_tier": next_tier_needs(g),
+            "stats": stats(g), "last_event": last}
+
+
+# ------------------------------------------------------------------ search
+
+def entity_hits(g, ws):
+    out = {}
+    for nid, n in g["nodes"].items():
+        if n["kind"] == "entity":
+            names = [n["name"]] + n.get("aliases", [])
+            hit = [a for a in names if phrase_in(a, ws)]
+            if hit:
+                out[nid] = hit
+    return out
+
+
+def neighbours(g, nid, rels=None):
+    for e in g["edges"]:
+        if rels and e["rel"] not in rels:
+            continue
+        if e["src"] == nid:
+            yield e["dst"], e["rel"]
+        elif e["dst"] == nid and e["rel"] in ("confusable_with", "related"):
+            yield e["src"], e["rel"]
+
+
+def search(g, request, budget=300):
+    ws = words(request)
+    n_words = len(re.findall(r"\S+", request))
+    scores, why = {}, {}
+
+    def add(nid, s, reason):
+        n = g["nodes"].get(nid)
+        if not n or n["status"] not in ACTIVE:
+            return
+        scores[nid] = scores.get(nid, 0) + s
+        why.setdefault(nid, []).append(reason)
+
+    ents = entity_hits(g, ws)
+    for nid, n in g["nodes"].items():                      # seeds: triggers on lessons and patterns
+        if n["kind"] in ("lesson", "pattern") and n["status"] in ACTIVE:
+            hit = [t for t in n.get("triggers", []) if t == "*" or phrase_in(t, ws)]
+            if hit:
+                add(nid, 2 * len(hit), "words: " + ", ".join(hit))
+    for eid in ents:                                       # one hop: entity -> lessons about it
+        for lid, n in g["nodes"].items():
+            if n["kind"] == "lesson" and eid in n.get("about", []):
+                add(lid, 2, "about " + g["nodes"][eid]["name"])
+    confusable = []
+    for eid in ents:                                       # two hops: confusable entity -> its lessons
+        for other, rel in neighbours(g, eid, ("confusable_with",)):
+            if other not in ents:
+                confusable.append((g["nodes"][eid]["name"], g["nodes"][other]["name"]))
+            for lid, n in g["nodes"].items():
+                if n["kind"] == "lesson" and other in n.get("about", []):
+                    add(lid, 1, "near " + g["nodes"][other]["name"])
+
+    ranked = sorted(scores, key=lambda i: (-scores[i], -GUARDS.index(g["nodes"][i].get("guard", "note"))
+                                           if g["nodes"][i]["kind"] == "lesson" else 0, i))
+    lines = []
+    lessons = [i for i in ranked if g["nodes"][i]["kind"] == "lesson"]
+    patterns = [i for i in ranked if g["nodes"][i]["kind"] == "pattern"]
+    if not lessons and not patterns and not confusable:
+        return ""
+    st = state(g)
+    lines.append("OBSERVER level %d tier %d | %d lesson(s), %d pattern(s)" % (st["level"], st["tier"], len(lessons), len(patterns)))
+    for i in lessons:
+        n = g["nodes"][i]
+        mark = "" if n["status"] == "CONFIRMED" else "?"
+        lines.append("%s%s [%s] %s | was: %s | %s | s%d r%d v%d" % (
+            i, mark, n["guard"].upper(), n["rule"], n["mistake"], "; ".join(why[i]),
+            n.get("saves", 0), n.get("relapses", 0), len(n.get("versions", [])) + 1))
+    for i in patterns:
+        n = g["nodes"][i]
+        lines.append("%s%s pattern: %s" % (i, "" if n["status"] == "CONFIRMED" else "?", n["text"]))
+    for a, b in confusable:
+        lines.append("easily confused: %s / %s" % (a, b))
+    if n_words <= SHORT_PROMPT_WORDS and (lessons or confusable):
+        lines.append("short prompt (%d words): confirm scope in one line before changing anything" % n_words)
+    out, used = [], 0
+    for ln in lines:
+        if out and used + est_tokens(ln) > budget:
+            out.append("(%d more lines over budget; raise budget)" % (len(lines) - len(out)))
+            break
+        out.append(ln)
+        used += est_tokens(ln)
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------ execute
+
+OP_FIELDS = {
+    "record": {"required": ["triggers", "mistake", "rule"], "optional": ["guard", "about", "source", "title"]},
+    "amend": {"required": ["id", "reason"], "optional": ["rule", "mistake", "guard", "triggers", "about"]},
+    "supersede": {"required": ["id", "reason", "triggers", "mistake", "rule"], "optional": ["guard", "about"]},
+    "save": {"required": ["id"], "optional": ["note"]},
+    "relapse": {"required": ["id"], "optional": ["add_triggers", "rule", "note"]},
+    "confirm": {"required": ["id"], "optional": []},
+    "reject": {"required": ["id", "reason"], "optional": []},
+    "entity": {"required": ["name"], "optional": ["aliases", "confusable_with", "kind_of"]},
+    "pattern": {"required": ["text", "triggers"], "optional": ["source"]},
+}
+
+
+def ent_id(name):
+    return "e:" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def check_op(g, op, pending_ids):
+    kind = op.get("op")
+    if kind not in OP_FIELDS:
+        return "unknown op %r (one of %s)" % (kind, ", ".join(OP_FIELDS))
+    spec = OP_FIELDS[kind]
+    for f in spec["required"]:
+        if op.get(f) in (None, "", []):
+            return "%s needs %s" % (kind, f)
+    extra = set(op) - set(spec["required"]) - set(spec["optional"]) - {"op"}
+    if extra:
+        return "%s does not take %s" % (kind, ", ".join(sorted(extra)))
+    if "id" in op and kind != "entity":
+        n = g["nodes"].get(op["id"])
+        if not n and op["id"] not in pending_ids:
+            return "no node %s" % op["id"]
+        if n and kind in ("amend", "supersede", "save", "relapse") and n["kind"] != "lesson":
+            return "%s works on lessons, %s is a %s" % (kind, op["id"], n["kind"])
+        if n and n["status"] in ("REJECTED", "SUPERSEDED") and kind != "confirm":
+            return "%s is %s; record a new lesson instead" % (op["id"], n["status"])
+    if op.get("guard") and op["guard"] not in GUARDS:
+        return "guard must be one of %s" % ", ".join(GUARDS)
+    if op.get("source") and op["source"] not in ("user", "observed"):
+        return "source must be user or observed"
+    for f in ("triggers", "about", "aliases", "confusable_with", "add_triggers"):
+        if f in op and not isinstance(op[f], list):
+            return "%s must be a list" % f
+    return None
+
+
+def lower_list(xs):
+    return [x.strip().lower() for x in xs if x and x.strip()]
+
+
+def link_about(g, names):
+    ids = []
+    for name in names:
+        eid = ent_id(name)
+        if eid not in g["nodes"]:
+            g["nodes"][eid] = {"kind": "entity", "name": name, "aliases": [], "status": "CONFIRMED", "created": now()}
+        ids.append(eid)
+    return ids
+
+
+def new_lesson(g, op):
+    g["counters"]["L"] += 1
+    lid = "L%d" % g["counters"]["L"]
+    src = op.get("source", "user")
+    g["nodes"][lid] = {"kind": "lesson", "triggers": lower_list(op["triggers"]), "mistake": op["mistake"].strip(),
+                       "rule": op["rule"].strip(), "guard": op.get("guard", "ask"),
+                       "about": link_about(g, op.get("about", [])),
+                       "status": "CONFIRMED" if src == "user" else "INFERRED", "source": src,
+                       "saves": 0, "relapses": 0, "versions": [], "created": now(), "updated": now()}
+    return lid
+
+
+def snapshot(n):
+    return {k: n[k] for k in ("triggers", "mistake", "rule", "guard", "about") if k in n}
+
+
+def apply_op(g, op, log):
+    kind, t = op["op"], now()
+
+    def event(etype, nid, xp, note=""):
+        g["xp"] += xp
+        ev = {"type": etype, "id": nid, "at": t, "xp": xp}
+        if note:
+            ev["note"] = note
+        g["events"].append(ev)
+        log.append("%s %s%s" % (etype, nid, (" +%d xp" % xp) if xp else ""))
+
+    if kind == "record":
+        lid = new_lesson(g, op)
+        event("record", lid, REWARD["record_confirmed"] if op.get("source", "user") == "user" else REWARD["record_inferred"])
+        return lid
+    if kind == "pattern":
+        g["counters"]["P"] += 1
+        pid = "P%d" % g["counters"]["P"]
+        src = op.get("source", "user")
+        g["nodes"][pid] = {"kind": "pattern", "text": op["text"].strip(), "triggers": lower_list(op["triggers"]),
+                           "status": "CONFIRMED" if src == "user" else "INFERRED", "source": src, "created": t}
+        event("pattern", pid, REWARD["pattern"] if src == "user" else 0)
+        return pid
+    if kind == "entity":
+        eid = ent_id(op["name"])
+        n = g["nodes"].setdefault(eid, {"kind": "entity", "name": op["name"], "aliases": [], "status": "CONFIRMED",
+                                        "created": t})
+        n["aliases"] = sorted(set(n.get("aliases", []) + lower_list(op.get("aliases", []))))
+        for other in op.get("confusable_with", []):
+            oid = link_about(g, [other])[0]
+            if not any(e["rel"] == "confusable_with" and {e["src"], e["dst"]} == {eid, oid} for e in g["edges"]):
+                g["edges"].append({"src": eid, "rel": "confusable_with", "dst": oid, "at": t})
+        log.append("entity %s" % eid)
+        return eid
+
+    n = g["nodes"][op["id"]]
+    if kind == "amend":
+        n.setdefault("versions", []).append(dict(snapshot(n), at=n.get("updated", t), reason=op["reason"]))
+        for f in ("rule", "mistake", "guard"):
+            if op.get(f):
+                n[f] = op[f].strip()
+        if op.get("triggers"):
+            n["triggers"] = lower_list(op["triggers"])
+        if op.get("about"):
+            n["about"] = link_about(g, op["about"])
+        n["updated"] = t
+        event("amend", op["id"], REWARD["amend"], op["reason"])
+    elif kind == "supersede":
+        lid = new_lesson(g, dict(op, source="user"))
+        new = g["nodes"][lid]
+        new["saves"], new["relapses"] = n.get("saves", 0), n.get("relapses", 0)
+        new["versions"] = n.get("versions", []) + [dict(snapshot(n), at=n.get("updated", t), reason=op["reason"],
+                                                        was=op["id"])]
+        n["status"], n["superseded_by"], n["updated"] = "SUPERSEDED", lid, t
+        g["edges"].append({"src": lid, "rel": "supersedes", "dst": op["id"], "at": t})
+        event("supersede", lid, REWARD["supersede"], op["reason"])
+        return lid
+    elif kind == "save":
+        n["saves"] = n.get("saves", 0) + 1
+        g["streak"] = g.get("streak", 0) + 1
+        g["best_streak"] = max(g.get("best_streak", 0), g["streak"])
+        if n["status"] == "INFERRED" and n["saves"] >= 2:
+            n["status"] = "CONFIRMED"               # held twice in practice: evidence outside the claim
+        event("save", op["id"], REWARD["save"], op.get("note", ""))
+    elif kind == "relapse":
+        n["relapses"] = n.get("relapses", 0) + 1
+        g["streak"] = 0
+        i = GUARDS.index(n["guard"]) if n["guard"] in GUARDS else 0
+        n.setdefault("versions", []).append(dict(snapshot(n), at=n.get("updated", t), reason="relapse"))
+        n["guard"] = GUARDS[min(i + 1, len(GUARDS) - 1)]
+        n["triggers"] = sorted(set(n["triggers"] + lower_list(op.get("add_triggers", []))))
+        if op.get("rule"):
+            n["rule"] = op["rule"].strip()
+        n["updated"] = t
+        event("relapse", op["id"], REWARD["relapse"], op.get("note", "guard now %s" % n["guard"]))
+    elif kind == "confirm":
+        if n["status"] == "INFERRED":
+            n["status"] = "CONFIRMED"
+            event("confirm", op["id"], REWARD["confirm"])
+    elif kind == "reject":
+        n["status"], n["reason"], n["updated"] = "REJECTED", op["reason"], t
+        event("reject", op["id"], 0, op["reason"])
+    return op["id"]
+
+
+def execute(g, ops):
+    if isinstance(ops, dict):
+        ops = [ops]
+    if not isinstance(ops, list) or not ops:
+        return False, ["give one op object or a list of ops"]
+    pending = set()
+    errors = []
+    for k, op in enumerate(ops):
+        if not isinstance(op, dict):
+            errors.append("op %d is not an object" % (k + 1))
+            continue
+        err = check_op(g, op, pending)
+        if err:
+            errors.append("op %d: %s" % (k + 1, err))
+    if errors:
+        return False, errors                         # nothing applied: the batch is all or nothing
+    before_lv, before_tier = level(g["xp"]), tier(g)
+    log = []
+    for op in ops:
+        apply_op(g, op, log)
+    lv, tr = level(g["xp"]), tier(g)
+    if lv > before_lv:
+        log.append("LEVEL UP %d -> %d" % (before_lv, lv))
+        g["events"].append({"type": "level_up", "id": "", "at": now(), "xp": 0, "note": "%d" % lv})
+    if tr != before_tier:
+        word = "TIER UP" if tr > before_tier else "TIER DOWN"
+        log.append("%s %d -> %d" % (word, before_tier, tr))
+        g["events"].append({"type": "tier_up" if tr > before_tier else "tier_down", "id": "", "at": now(),
+                            "xp": 0, "note": "%d" % tr})
+    return True, log
+
+
+# ------------------------------------------------------------------ report, show, export, import
+
+def report(g):
+    st = state(g)
+    s = st["stats"]
+    nodes = g["nodes"]
+    out = ["# Observer report", "",
+           "Level %d, tier %d, %d xp (next level at %d). Discipline %s, streak %d (best %d)." % (
+               st["level"], st["tier"], st["xp"], st["next_level_xp"],
+               "%d%%" % round(100 * s["discipline"]) if s["discipline"] is not None else "not yet measured",
+               s["streak"], s["best_streak"]), ""]
+    if st["next_tier"]:
+        nt = st["next_tier"]
+        out.append("Next tier %d needs level %d, discipline %d%%, %d saves." % (
+            nt["tier"], nt["level"], round(100 * nt["discipline"]), nt["saves"]))
+        out.append("")
+    def table(title, rows, head):
+        if rows:
+            out.extend(["## " + title, "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)])
+            out.extend("| " + " | ".join(str(c) for c in r) + " |" for r in rows)
+            out.append("")
+    les = [(i, n) for i, n in nodes.items() if n["kind"] == "lesson" and n["status"] in ACTIVE]
+    table("Lessons that held", [(i, n["saves"], n["rule"][:80]) for i, n in
+                                sorted(les, key=lambda x: -x[1]["saves"]) if n["saves"]][:10], ["id", "saves", "rule"])
+    table("Relapse hotspots", [(i, n["relapses"], n["guard"], n["rule"][:70]) for i, n in les if n["relapses"]],
+          ["id", "relapses", "guard now", "rule"])
+    table("Waiting for confirmation", [(i, n.get("rule", n.get("text", ""))[:80]) for i, n in nodes.items()
+                                       if n.get("status") == "INFERRED"], ["id", "claim"])
+    table("Changed over time", [(i, len(n.get("versions", [])), n["versions"][-1].get("reason", "")[:60])
+                                for i, n in les if n.get("versions")], ["id", "versions", "last reason"])
+    conf = [(nodes[e["src"]]["name"], nodes[e["dst"]]["name"]) for e in g["edges"] if e["rel"] == "confusable_with"]
+    table("Easily confused", conf, ["this", "and this"])
+    return "\n".join(out)
+
+
+def show(g, nid):
+    n = g["nodes"].get(nid)
+    if not n:
+        return "no node %s" % nid
+    return json.dumps(dict(n, id=nid), indent=1, ensure_ascii=False)
+
+
+def bp_id(kind, domain, title):
+    norm = lambda s: re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+    return "k_" + hashlib.sha1(("%s|%s|%s" % (kind, norm(domain), norm(title))).encode("utf-8")).hexdigest()[:12]
+
+
+def export(g, sensitivity="internal"):
+    t = now()
+    nodes, edges, ledger, idmap = [], [], [], {}
+    for nid, n in g["nodes"].items():
+        if n["kind"] == "lesson":
+            kind, dom, title = "casebook", "observer/lessons", "%s %s" % (nid, n["triggers"][0] if n["triggers"] else "")
+            body = "Mistake: %s. Rule: %s. Guard: %s. Triggers: %s. Saves %d, relapses %d, status %s." % (
+                n["mistake"], n["rule"], n["guard"], "; ".join(n["triggers"]), n["saves"], n["relapses"], n["status"])
+        elif n["kind"] == "pattern":
+            kind, dom, title, body = "fact", "observer/patterns", "%s %s" % (nid, n["text"][:40]), n["text"]
+        else:
+            kind, dom, title = "fact", "observer/entities", n["name"]
+            body = "Known as: %s." % ", ".join([n["name"]] + n.get("aliases", []))
+        bid = bp_id(kind, dom, title)
+        idmap[nid] = bid
+        nodes.append({"id": bid, "kind": kind, "domain": dom, "title": title, "body": body,
+                      "confidence": "stated" if n.get("source", "user") == "user" else "observed",
+                      "sensitivity": sensitivity,
+                      "provenance": [{"type": "session", "ref": "ai-observer " + nid, "date": n.get("created", t)[:7]}]})
+        ledger.append({"seq": len(ledger) + 1, "at": t, "op": "retire" if n.get("status") in ("REJECTED", "SUPERSEDED")
+                       else "add", "node": bid, "note": "ai-observer %s %s" % (nid, n.get("status", ""))})
+    rels = {"supersedes": "replaces", "confusable_with": "related"}
+    for e in g["edges"]:
+        if e["src"] in idmap and e["dst"] in idmap:
+            edges.append({"from": idmap[e["src"]], "to": idmap[e["dst"]], "rel": rels.get(e["rel"], "related")})
+    for nid, n in g["nodes"].items():
+        for eid in n.get("about", []):
+            if eid in idmap:
+                edges.append({"from": idmap[nid], "to": idmap[eid], "rel": "related"})
+    return {"format": "ai-blueprint", "version": "1.0", "id": "bp_observer_" + t[:10].replace("-", ""), "created": t,
+            "title": "AI Observer graph", "source": {"system": "ai-observer", "account_label": "observer",
+                                                     "surfaces": ["session"]},
+            "scope": {"included": ["observer/*"], "excluded": [], "gaps": []},
+            "nodes": nodes, "edges": edges, "ledger": ledger, "attachments": []}
+
+
+LEDGER_LINE = re.compile(r"^(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)\s*$")
+
+
+def import_ledger(g, path):
+    ops, counts = [], []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            m = LEDGER_LINE.match(line.strip())
+            if m:
+                _, guard, trig, mistake, rule, s, r, _ = m.groups()
+                ops.append({"op": "record", "guard": guard if guard in GUARDS else "ask", "mistake": mistake,
+                            "rule": rule, "triggers": [x.strip() for x in trig.split(";") if x.strip()]})
+                counts.append((int(s), int(r)))
+    ok, log = execute(g, ops) if ops else (True, [])
+    if ok:
+        for op_log, (s, r) in zip([l for l in log if l.startswith("record")], counts):
+            lid = op_log.split()[1]
+            g["nodes"][lid]["saves"], g["nodes"][lid]["relapses"] = s, r
+    return ok, log
+
+
+# ------------------------------------------------------------------ MCP server (stdio, JSON-RPC 2.0)
+
+TOOLS = [
+    {"name": "search", "description": "Lessons, user patterns and easily confused names that apply to a request, "
+     "as a short scoped subgraph inside a token budget. Call before acting on a request.",
+     "inputSchema": {"type": "object", "properties": {"request": {"type": "string"},
+                                                      "budget": {"type": "integer", "default": 300}},
+                     "required": ["request"]}},
+    {"name": "execute", "description": "Apply a batch of ops to the graph, all or nothing. Ops: record, amend, "
+     "supersede, save, relapse, confirm, reject, entity, pattern. Returns rewards and level or tier changes.",
+     "inputSchema": {"type": "object", "properties": {"ops": {"type": "array", "items": {"type": "object"}}},
+                     "required": ["ops"]}},
+    {"name": "state", "description": "Level, tier, xp and stats.", "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def serve(store):
+    def reply(mid, result=None, error=None):
+        msg = {"jsonrpc": "2.0", "id": mid}
+        msg.update({"error": error} if error else {"result": result})
+        sys.stdout.write(json.dumps(msg) + "\n")
+        sys.stdout.flush()
+
+    for raw in sys.stdin:
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            msg = json.loads(raw)
+        except ValueError:
+            continue
+        method, mid = msg.get("method"), msg.get("id")
+        if mid is None:
+            continue                                   # notifications need no reply
+        if method == "initialize":
+            reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
+                        "capabilities": {"tools": {}}, "serverInfo": {"name": "ai-observer", "version": VERSION}})
+        elif method == "tools/list":
+            reply(mid, {"tools": TOOLS})
+        elif method == "tools/call":
+            p = msg.get("params", {})
+            name, args = p.get("name"), p.get("arguments", {}) or {}
+            if not store.exists():
+                store.g = empty_graph()
+                store.save()
+            g = store.load()
+            if name == "search":
+                text, err = search(g, args.get("request", ""), int(args.get("budget", 300))) or "no lessons apply", False
+            elif name == "execute":
+                ok, log = execute(g, args.get("ops", []))
+                if ok:
+                    store.save()
+                text, err = "\n".join(log), not ok
+            elif name == "state":
+                text, err = json.dumps(state(g)), False
+            else:
+                reply(mid, error={"code": -32602, "message": "unknown tool %s" % name})
+                continue
+            reply(mid, {"content": [{"type": "text", "text": text}], "isError": err})
+        elif method == "ping":
+            reply(mid, {})
+        else:
+            reply(mid, error={"code": -32601, "message": "method not found: %s" % method})
+
+
+# ------------------------------------------------------------------ command line
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--home", default=os.environ.get("OBSERVER_HOME", "~/.observer"))
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init").add_argument("--force", action="store_true")
+    s = sub.add_parser("search"); s.add_argument("request"); s.add_argument("--budget", type=int, default=300)
+    s = sub.add_parser("execute"); s.add_argument("ops", help="JSON op or list of ops; - reads stdin")
+    sub.add_parser("state"); sub.add_parser("report")
+    sub.add_parser("show").add_argument("id")
+    sub.add_parser("hook").add_argument("--budget", type=int, default=300)
+    s = sub.add_parser("export"); s.add_argument("--out", default="observer.blueprint.json")
+    s.add_argument("--sensitivity", default="internal", choices=["personal", "internal", "public"])
+    sub.add_parser("import-ledger").add_argument("file")
+    sub.add_parser("serve")
+    a = ap.parse_args()
+    store = Store(a.home)
+
+    if a.cmd == "init":
+        if store.exists() and not a.force:
+            sys.exit("store exists at %s (--force replaces it)" % store.path)
+        store.g = empty_graph()
+        store.save()
+        print("store created:", store.path)
+    elif a.cmd == "serve":
+        serve(store)
+    elif a.cmd == "hook":
+        if not store.exists():
+            return
+        try:
+            req = json.load(sys.stdin).get("prompt", "")
+        except ValueError:
+            return
+        out = search(store.load(), req, a.budget)
+        if out:
+            print(out)
+    else:
+        g = store.load()
+        if a.cmd == "search":
+            print(search(g, a.request, a.budget) or "no lessons apply")
+        elif a.cmd == "execute":
+            raw = sys.stdin.read() if a.ops == "-" else a.ops
+            try:
+                ops = json.loads(raw)
+            except ValueError as exc:
+                sys.exit("ops are not valid JSON: %s" % exc)
+            ok, log = execute(g, ops)
+            if ok:
+                store.save()
+            print("\n".join(log))
+            if not ok:
+                sys.exit(1)
+        elif a.cmd == "state":
+            print(json.dumps(state(g), indent=1))
+        elif a.cmd == "report":
+            text = report(g)
+            with open(os.path.join(store.home, "report.md"), "w", encoding="utf-8") as fh:
+                fh.write(text + "\n")
+            print(text)
+        elif a.cmd == "show":
+            print(show(g, a.id))
+        elif a.cmd == "export":
+            with open(a.out, "w", encoding="utf-8") as fh:
+                json.dump(export(g, a.sensitivity), fh, indent=1, ensure_ascii=False)
+            print("exported %d nodes to %s" % (len(g["nodes"]), a.out))
+        elif a.cmd == "import-ledger":
+            ok, log = import_ledger(g, a.file)
+            if ok:
+                store.save()
+            print("\n".join(log) or "no ledger lines found")
+
+
+if __name__ == "__main__":
+    main()
