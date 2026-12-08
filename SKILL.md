@@ -10,7 +10,7 @@ Two calls, never the whole store. Search before acting, execute after.
 
 ## Where the calls go
 
-Use the first that exists: MCP tools `search` and `execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `observer.py execute '<json>'`; else the memory file `observer-ledger.md`, read once per chat (format in `references/ops.md`). Never reread other memory files to recover lessons.
+Use the first that exists: MCP tools `search` and `execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `observer.py execute '<json>'`; else the memory file `observer-ledger.md` (such as `/areas/observer-ledger.md`), read once per chat (format in `references/ops.md`); to get level and tier from it, run `observer.py state --ledger` on a copy. Never reread other memory files to recover lessons.
 
 ## Before acting
 

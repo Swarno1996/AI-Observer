@@ -56,11 +56,12 @@ Stats in `state.json`: memory (active lessons), insight (confirmed patterns), ad
 
 ## Memory file fallback (no shell, no MCP)
 
-One memory file `observer-ledger.md`, one line per active lesson, read once per chat:
+One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat. One line per active lesson, an `xp:` line, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
 
 ```
-xp: 30
-L2 | stop | update mapper; improve atlas | short prompt changed two linked repos | for any linked repo pair, ask which one before editing | s3 r1 | 2026-12-08
+- [stated] xp: 30
+- [stated] L2 | stop | update mapper; improve atlas | short prompt changed two linked repos | for any linked repo pair, ask which one before editing | s3 r1 | 2026-12-08
+- [stated] P1 | pattern | * | writes long, loosely structured prompts and sometimes short ones
 ```
 
-Apply ops by editing lines with the same rules. `observer.py import-ledger` turns this file into a graph later. This path reads the whole ledger, so keep it under 40 lines.
+Apply ops by editing lines with the same rules: `record` adds a line and 10 xp, `save` raises `s` and adds 5 xp, `relapse` raises `r` and moves the guard up a step, `amend` rewrites the rule. `observer.py state --ledger FILE` computes level and tier from such a file, and `observer.py import-ledger FILE` turns it into a graph. This path reads the whole ledger, so keep it under 40 lines.

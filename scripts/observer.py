@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""AI Observer: a small graph of mistakes, fixes and user patterns that Claude
-searches before acting and updates after, instead of rereading memory.
+"""AI Observer: a small graph of mistakes, fixes and user patterns that an AI searches
+before acting and updates after, instead of rereading memory. Works with Claude, GPT,
+Ollama, LM Studio, Gemini and any agent that speaks MCP, HTTP or function calling.
 
 Two entry points, like Cloudflare's Code Mode MCP server (search, execute):
 
@@ -8,15 +9,22 @@ Two entry points, like Cloudflare's Code Mode MCP server (search, execute):
   execute  '<json ops>'    record, amend, supersede, save, relapse, confirm, reject,
                            entity, pattern; validated as a batch, applied together
 
+Serving the same two calls to other tools
+  serve                     MCP over stdio (Claude Code, Claude Desktop, Cursor, LM Studio, Codex, Gemini CLI)
+  serve --http 8765         MCP at /mcp plus REST at /search /execute /state /persona and /openapi.json
+                            (remote clients such as ChatGPT developer mode or a Custom GPT action)
+  tools --format openai     tool definitions for function calling (openai, anthropic, gemini, mcp)
+  prompt [--target ...]     the protocol as a system prompt for any model (tools, no-tools, agents)
+  scripts/chat.py           a chat loop for any OpenAI compatible API (OpenAI, Ollama, LM Studio)
+
 Helpers
   init                      create the store
-  state                     level, tier, stats (also written to state.json after every execute)
+  state [--ledger f]        level, tier, stats (also written to state.json after every execute)
   report                    report.md for people: stats, hotspots, open items, history
   show <id>                 one node with its version history
   hook                      Claude Code UserPromptSubmit hook (prompt JSON on stdin)
   export --out f.json       ai-blueprint for Atlas Mapper (map, validate, merge)
-  import-ledger ledger.md   bring in an Observer 0.1 ledger
-  serve                     MCP server over stdio with the tools search, execute, state
+  import-ledger ledger.md   bring in a ledger file (0.1 format or the memory file format)
 
 Store: --home, else $OBSERVER_HOME, else ~/.observer   (graph.json, state.json)
 Standard library only. Python 3.8 or newer.
@@ -28,9 +36,10 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 GUARDS = ["note", "check", "ask", "stop"]
 ACTIVE = ("CONFIRMED", "INFERRED")
 REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5, "amend": 3, "supersede": 3,
@@ -508,50 +517,179 @@ def export(g, sensitivity="internal"):
             "nodes": nodes, "edges": edges, "ledger": ledger, "attachments": []}
 
 
-LEDGER_LINE = re.compile(r"^(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)\s*$")
+LEDGER_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)\s*$")
+PATTERN_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(P\d+) \| pattern \| (.*?) \| (.*?)\s*$")
+XP_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?xp:\s*(\d+)")
 
 
 def import_ledger(g, path):
-    ops, counts = [], []
+    """Read a ledger file (0.1 format, or the memory file format with '- [stated] ' in front of each line)."""
+    ops, counts, xp = [], [], None
     with open(path, encoding="utf-8") as fh:
         for line in fh:
-            m = LEDGER_LINE.match(line.strip())
+            s = line.strip()
+            m, p, x = LEDGER_LINE.match(s), PATTERN_LINE.match(s), XP_LINE.match(s)
             if m:
-                _, guard, trig, mistake, rule, s, r, _ = m.groups()
+                _, guard, trig, mistake, rule, sv, rl, _ = m.groups()
                 ops.append({"op": "record", "guard": guard if guard in GUARDS else "ask", "mistake": mistake,
-                            "rule": rule, "triggers": [x.strip() for x in trig.split(";") if x.strip()]})
-                counts.append((int(s), int(r)))
+                            "rule": rule, "triggers": [t.strip() for t in trig.split(";") if t.strip()]})
+                counts.append((int(sv), int(rl)))
+            elif p:
+                ops.append({"op": "pattern", "triggers": [t.strip() for t in p.group(2).split(";") if t.strip()],
+                            "text": p.group(3)})
+            elif x:
+                xp = int(x.group(1))
     ok, log = execute(g, ops) if ops else (True, [])
     if ok:
-        for op_log, (s, r) in zip([l for l in log if l.startswith("record")], counts):
-            lid = op_log.split()[1]
-            g["nodes"][lid]["saves"], g["nodes"][lid]["relapses"] = s, r
+        recorded = [l.split()[1] for l in log if l.startswith("record ")]
+        for lid, (sv, rl) in zip(recorded, counts):
+            g["nodes"][lid]["saves"], g["nodes"][lid]["relapses"] = sv, rl
+        if xp is not None:
+            g["xp"] = xp
     return ok, log
 
 
-# ------------------------------------------------------------------ MCP server (stdio, JSON-RPC 2.0)
+# ------------------------------------------------------------------ tools: one definition, every format
 
 TOOLS = [
-    {"name": "search", "description": "Lessons, user patterns and easily confused names that apply to a request, "
-     "as a short scoped subgraph inside a token budget. Call before acting on a request.",
-     "inputSchema": {"type": "object", "properties": {"request": {"type": "string"},
-                                                      "budget": {"type": "integer", "default": 300}},
+    {"name": "search", "description": "Lessons from past mistakes, user patterns and easily confused names that apply "
+     "to a request, as a short scoped subgraph inside a token budget. Call before acting on a request.",
+     "inputSchema": {"type": "object", "properties": {"request": {"type": "string", "description": "the user's request"},
+                                                      "budget": {"type": "integer", "description": "token budget, default 300"}},
                      "required": ["request"]}},
-    {"name": "execute", "description": "Apply a batch of ops to the graph, all or nothing. Ops: record, amend, "
-     "supersede, save, relapse, confirm, reject, entity, pattern. Returns rewards and level or tier changes.",
-     "inputSchema": {"type": "object", "properties": {"ops": {"type": "array", "items": {"type": "object"}}},
+    {"name": "execute", "description": "Change the record, all ops or none. Ops: record, amend, supersede, save, relapse, "
+     "confirm, reject, entity, pattern. Example: [{\"op\":\"record\",\"triggers\":[\"deploy site\"],\"mistake\":\"deployed "
+     "the wrong repo\",\"rule\":\"ask which repo before deploying\",\"guard\":\"ask\"}]. Returns xp, level and tier changes.",
+     "inputSchema": {"type": "object", "properties": {"ops": {"type": "array", "items": {"type": "object"},
+                                                              "description": "list of op objects"}},
                      "required": ["ops"]}},
-    {"name": "state", "description": "Level, tier, xp and stats.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "state", "description": "Level, tier, xp and stats of the record.",
+     "inputSchema": {"type": "object", "properties": {}}},
 ]
+PERSONA_TOOL = {"name": "persona", "description": "The persona to speak as this session: name, title, voice, traits "
+                "grown from the record, and the line for the last event. Call once at the start.",
+                "inputSchema": {"type": "object", "properties": {}}}
 
 
-def serve(store):
-    def reply(mid, result=None, error=None):
-        msg = {"jsonrpc": "2.0", "id": mid}
-        msg.update({"error": error} if error else {"result": result})
-        sys.stdout.write(json.dumps(msg) + "\n")
-        sys.stdout.flush()
+def tool_defs(persona_dir=None):
+    return TOOLS + ([PERSONA_TOOL] if persona_dir else [])
 
+
+def tool_schemas(fmt, persona_dir=None):
+    defs = tool_defs(persona_dir)
+    if fmt == "mcp":
+        return defs
+    if fmt == "openai":
+        return [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                  "parameters": t["inputSchema"]}} for t in defs]
+    if fmt == "anthropic":
+        return [{"name": t["name"], "description": t["description"], "input_schema": t["inputSchema"]} for t in defs]
+    if fmt == "gemini":
+        return [{"functionDeclarations": [{"name": t["name"], "description": t["description"],
+                                           "parameters": t["inputSchema"]} for t in defs]}]
+    raise SystemExit("format must be openai, anthropic, gemini or mcp")
+
+
+def persona_voice(store, persona_dir):
+    if not store.exists():
+        store.g = empty_graph()
+        store.save()
+    if not os.path.exists(os.path.join(store.home, "state.json")):
+        store.load()
+        store.save()
+    cmd = [sys.executable, os.path.join(persona_dir, "scripts", "persona.py"), "voice",
+           "--state", os.path.join(store.home, "state.json")]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    return (r.stdout.strip() or r.stderr.strip()), r.returncode != 0
+
+
+def call_tool(store, name, args, persona_dir=None):
+    """One entry point for every client: MCP, HTTP, function calling, the chat bridge."""
+    args = args if isinstance(args, dict) else {}
+    if name == "persona":
+        return persona_voice(store, persona_dir) if persona_dir else ("no personality folder configured", True)
+    if not store.exists():
+        store.g = empty_graph()
+        store.save()
+    g = store.load()
+    if name == "search":
+        try:
+            budget = int(args.get("budget") or 300)
+        except (TypeError, ValueError):
+            budget = 300
+        return search(g, str(args.get("request", "")), budget) or "no lessons apply", False
+    if name == "execute":
+        ops = args.get("ops", [])
+        if isinstance(ops, str):                       # small models often send the list as a string
+            try:
+                ops = json.loads(ops)
+            except ValueError:
+                return "ops are not valid JSON", True
+        ok, log = execute(g, ops)
+        if ok:
+            store.save()
+        return "\n".join(log), not ok
+    if name == "state":
+        return json.dumps(state(g)), False
+    return "unknown tool %s" % name, True
+
+
+PROTOCOL_PROMPT = """You have an AI Observer: a record of your past mistakes, their fixes and how this user works.
+Before acting on a request that changes something, call search with the request. Follow each lesson's guard: NOTE follow the rule; CHECK verify it first; ASK confirm scope in one line before changing anything; STOP change nothing until the user answers. A ? after an id marks an inferred lesson.
+If the same error happens twice, stop, say what was tried, search with the error text, then change approach or ask. Never try a third identical attempt.
+After the user corrects you, call execute with a record op: triggers are the words the user will type next time; the rule is an exact action or check. When a lesson prevented a repeat, execute save; when the mistake happened anyway, execute relapse; when a lesson needs to be more precise, execute amend with a reason.
+Tell the user in one sentence what was recorded."""
+
+PROTOCOL_PROMPT_NO_TOOLS = """You have an AI Observer: a record of your past mistakes, their fixes and how this user works.
+Lessons that apply to a request arrive in a system message headed "Observer lessons". Follow each lesson's guard: NOTE follow the rule; CHECK verify it first; ASK confirm scope in one line before changing anything; STOP change nothing until the user answers.
+If the same error happens twice, stop, say what was tried, then change approach or ask.
+When the user corrects you, say in one line the lesson you would record (words that should trigger it, the mistake, the rule), so the user can save it."""
+
+
+def agents_snippet(script):
+    return """## AI Observer
+
+Before acting on a request that changes files, run `python3 %s search "<the request>"` and follow each guard (NOTE follow, CHECK verify first, ASK confirm scope in one line, STOP wait for the user).
+After the user corrects a mistake, record it: `python3 %s execute '[{"op":"record","triggers":["words the user will type"],"mistake":"what went wrong","rule":"exact action that prevents it","guard":"ask"}]'`.
+When a lesson prevented a repeat run `execute '{"op":"save","id":"L1"}'`; when it happened anyway run `execute '{"op":"relapse","id":"L1"}'`.
+Same error twice: stop, search with the error text, change approach or ask.
+""" % (script, script)
+
+
+# ------------------------------------------------------------------ MCP: JSON-RPC 2.0 over stdio or HTTP
+
+def handle_rpc(store, msg, persona_dir=None):
+    if not isinstance(msg, dict):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
+    method, mid = msg.get("method"), msg.get("id")
+    if mid is None:
+        return None                                    # notifications need no reply
+
+    def ok(result):
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+
+    def err(code, message):
+        return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
+
+    if method == "initialize":
+        return ok({"protocolVersion": (msg.get("params") or {}).get("protocolVersion", "2025-06-18"),
+                   "capabilities": {"tools": {}}, "serverInfo": {"name": "ai-observer", "version": VERSION},
+                   "instructions": PROTOCOL_PROMPT})
+    if method == "tools/list":
+        return ok({"tools": tool_defs(persona_dir)})
+    if method == "tools/call":
+        p = msg.get("params") or {}
+        name = p.get("name")
+        if name not in [t["name"] for t in tool_defs(persona_dir)]:
+            return err(-32602, "unknown tool %s" % name)
+        text, is_err = call_tool(store, name, p.get("arguments") or {}, persona_dir)
+        return ok({"content": [{"type": "text", "text": text}], "isError": is_err})
+    if method == "ping":
+        return ok({})
+    return err(-32601, "method not found: %s" % method)
+
+
+def serve(store, persona_dir=None):
     for raw in sys.stdin:
         raw = raw.strip()
         if not raw:
@@ -560,38 +698,114 @@ def serve(store):
             msg = json.loads(raw)
         except ValueError:
             continue
-        method, mid = msg.get("method"), msg.get("id")
-        if mid is None:
-            continue                                   # notifications need no reply
-        if method == "initialize":
-            reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                        "capabilities": {"tools": {}}, "serverInfo": {"name": "ai-observer", "version": VERSION}})
-        elif method == "tools/list":
-            reply(mid, {"tools": TOOLS})
-        elif method == "tools/call":
-            p = msg.get("params", {})
-            name, args = p.get("name"), p.get("arguments", {}) or {}
-            if not store.exists():
-                store.g = empty_graph()
-                store.save()
-            g = store.load()
-            if name == "search":
-                text, err = search(g, args.get("request", ""), int(args.get("budget", 300))) or "no lessons apply", False
-            elif name == "execute":
-                ok, log = execute(g, args.get("ops", []))
-                if ok:
-                    store.save()
-                text, err = "\n".join(log), not ok
-            elif name == "state":
-                text, err = json.dumps(state(g)), False
-            else:
-                reply(mid, error={"code": -32602, "message": "unknown tool %s" % name})
-                continue
-            reply(mid, {"content": [{"type": "text", "text": text}], "isError": err})
-        elif method == "ping":
-            reply(mid, {})
-        else:
-            reply(mid, error={"code": -32601, "message": "method not found: %s" % method})
+        replies = [handle_rpc(store, m, persona_dir) for m in msg] if isinstance(msg, list) else \
+            [handle_rpc(store, msg, persona_dir)]
+        replies = [r for r in replies if r]
+        if replies:
+            sys.stdout.write(json.dumps(replies if isinstance(msg, list) else replies[0]) + "\n")
+            sys.stdout.flush()
+
+
+def openapi(public_url):
+    def op(summary, body=None):
+        o = {"summary": summary, "operationId": summary.split()[0].lower(),
+             "responses": {"200": {"description": "result", "content": {"application/json": {"schema": {
+                 "type": "object", "properties": {"result": {"type": "string"}, "error": {"type": "boolean"}}}}}}}}
+        if body:
+            o["requestBody"] = {"required": True, "content": {"application/json": {"schema": body}}}
+        return o
+    return {"openapi": "3.1.0", "info": {"title": "AI Observer", "version": VERSION,
+                                         "description": PROTOCOL_PROMPT},
+            "servers": [{"url": public_url or "http://127.0.0.1:8765"}],
+            "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
+            "security": [{"bearer": []}],
+            "paths": {"/search": {"post": op("Search lessons that apply to a request", TOOLS[0]["inputSchema"])},
+                      "/execute": {"post": op("Execute ops on the record", TOOLS[1]["inputSchema"])},
+                      "/state": {"get": op("State of the record")},
+                      "/persona": {"get": op("Persona for this session")}}}
+
+
+def serve_http(store, host, port, token, persona_dir=None, public_url=None):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    lock = threading.Lock()
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "ai-observer/" + VERSION
+
+        def log_message(self, fmt_, *args):
+            sys.stderr.write("%s %s\n" % (self.command, self.path.split("?")[0] if not token else "(path hidden)"))
+
+        def route(self):
+            path = self.path.split("?")[0].rstrip("/") or "/"
+            if not token:
+                return path
+            if self.headers.get("Authorization", "") == "Bearer " + token:
+                return path
+            prefix = "/" + token                       # for clients that only take a URL, such as ChatGPT
+            if path == prefix or path.startswith(prefix + "/"):
+                return path[len(prefix):] or "/"
+            return None
+
+        def send(self, code, body):
+            data = json.dumps(body).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            path = self.route()
+            if path is None:
+                return self.send(401, {"error": "token required"})
+            if path == "/openapi.json":
+                return self.send(200, openapi(public_url))
+            if path in ("/state", "/persona"):
+                with lock:
+                    text, is_err = call_tool(store, path[1:], {}, persona_dir)
+                return self.send(400 if is_err else 200, {"result": text, "error": is_err})
+            if path == "/mcp":
+                return self.send(405, {"error": "this server answers MCP over POST only"})
+            if path == "/":
+                return self.send(200, {"name": "ai-observer", "version": VERSION,
+                                       "mcp": "/mcp", "rest": ["/search", "/execute", "/state", "/persona"]})
+            return self.send(404, {"error": "not found"})
+
+        def do_POST(self):
+            path = self.route()
+            if path is None:
+                return self.send(401, {"error": "token required"})
+            raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            try:
+                body = json.loads(raw or b"{}")
+            except ValueError:
+                return self.send(400, {"error": "invalid JSON"})
+            with lock:
+                if path == "/mcp":
+                    if isinstance(body, list):
+                        replies = [r for r in (handle_rpc(store, m, persona_dir) for m in body) if r]
+                    else:
+                        replies = handle_rpc(store, body, persona_dir)
+                    if not replies:
+                        self.send_response(202)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    return self.send(200, replies)
+                if path in ("/search", "/execute", "/state", "/persona"):
+                    text, is_err = call_tool(store, path[1:], body, persona_dir)
+                    return self.send(400 if is_err else 200, {"result": text, "error": is_err})
+            return self.send(404, {"error": "not found"})
+
+    srv = ThreadingHTTPServer((host, port), Handler)
+    sys.stderr.write("ai-observer %s on http://%s:%d (MCP at /mcp%s)\n" % (
+        VERSION, host, port, ", token required" if token else ""))
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return srv
 
 
 # ------------------------------------------------------------------ command line
@@ -603,13 +817,22 @@ def main():
     sub.add_parser("init").add_argument("--force", action="store_true")
     s = sub.add_parser("search"); s.add_argument("request"); s.add_argument("--budget", type=int, default=300)
     s = sub.add_parser("execute"); s.add_argument("ops", help="JSON op or list of ops; - reads stdin")
-    sub.add_parser("state"); sub.add_parser("report")
+    sub.add_parser("state").add_argument("--ledger", help="compute state from a ledger file instead of the store")
+    sub.add_parser("report")
     sub.add_parser("show").add_argument("id")
     sub.add_parser("hook").add_argument("--budget", type=int, default=300)
     s = sub.add_parser("export"); s.add_argument("--out", default="observer.blueprint.json")
     s.add_argument("--sensitivity", default="internal", choices=["personal", "internal", "public"])
     sub.add_parser("import-ledger").add_argument("file")
-    sub.add_parser("serve")
+    s = sub.add_parser("serve")
+    s.add_argument("--http", type=int, metavar="PORT", help="serve MCP and REST over HTTP instead of stdio")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--token", default=os.environ.get("OBSERVER_TOKEN"), help="required unless the host is local")
+    s.add_argument("--public-url", help="the address clients use, for openapi.json")
+    s.add_argument("--personality", help="folder of the Personality skill; adds a persona tool")
+    s = sub.add_parser("tools"); s.add_argument("--format", default="openai", choices=["openai", "anthropic", "gemini", "mcp"])
+    s.add_argument("--personality")
+    s = sub.add_parser("prompt"); s.add_argument("--target", default="tools", choices=["tools", "no-tools", "agents"])
     a = ap.parse_args()
     store = Store(a.home)
 
@@ -620,7 +843,24 @@ def main():
         store.save()
         print("store created:", store.path)
     elif a.cmd == "serve":
-        serve(store)
+        pdir = os.path.abspath(os.path.expanduser(a.personality)) if a.personality else None
+        if a.http:
+            if a.host not in ("127.0.0.1", "localhost", "::1") and not a.token:
+                sys.exit("serving beyond this computer needs --token (or OBSERVER_TOKEN)")
+            serve_http(store, a.host, a.http, a.token, pdir, a.public_url)
+        else:
+            serve(store, pdir)
+    elif a.cmd == "tools":
+        print(json.dumps(tool_schemas(a.format, a.personality), indent=1))
+    elif a.cmd == "prompt":
+        print(agents_snippet(os.path.abspath(__file__)) if a.target == "agents" else
+              PROTOCOL_PROMPT if a.target == "tools" else PROTOCOL_PROMPT_NO_TOOLS)
+    elif a.cmd == "state" and a.ledger:
+        g = empty_graph()
+        ok, log = import_ledger(g, a.ledger)
+        if not ok:
+            sys.exit("\n".join(log))
+        print(json.dumps(state(g), indent=1))
     elif a.cmd == "hook":
         if not store.exists():
             return

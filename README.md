@@ -5,12 +5,12 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-9a2a1c?style=flat" alt="Version 2.0.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.1.0-9a2a1c?style=flat" alt="Version 2.1.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
 
-**AI Observer** is a Claude skill that remembers Claude's mistakes and what fixed them, checks every new request against that record, and stops before the same mistake happens twice. It keeps the record as a small graph and hands Claude only the part a request needs, so growing the record does not grow the cost of every chat.
+**AI Observer** is a skill for Claude and other AI tools that remembers the model's mistakes and what fixed them, checks every new request against that record, and stops before the same mistake happens twice. It keeps the record as a small graph and hands Claude only the part a request needs, so growing the record does not grow the cost of every chat.
 
 A model forgets between chats. It also takes a short prompt at face value: "improve the mapper" can send it into the wrong repo even when the same thing went wrong yesterday. The Observer charts that rock once. Next time the words come up, the lesson comes back with its guard, and Claude asks "which repo?" before touching anything.
 
@@ -33,8 +33,8 @@ Measured on an example store of 80 lessons, 12 projects and 2 patterns (`example
 | the same lessons as a flat ledger | about 6,100 |
 | one `search` for a request that touches a project | 245 to 311 |
 | one `search` for an unrelated request | 32 |
-| SKILL.md, read when the skill loads | about 830 |
-| the MCP tool list | about 200 |
+| SKILL.md, read when the skill loads | about 870 |
+| the MCP tool list | about 270 |
 
 ## Lessons that change
 
@@ -84,6 +84,29 @@ easily confused: Site Repo / Docs Repo
 short prompt (3 words): confirm scope in one line before changing anything
 ```
 
+## With other AI tools
+
+The record is one folder (`~/.observer`), and every tool reaches it through the same two calls, so lessons learned in one tool hold in the others.
+
+| Tool | How it connects |
+|---|---|
+| Claude Code, Claude Desktop | the skill plus `observer.py serve` (MCP over stdio) |
+| Cursor, LM Studio, Codex CLI, Gemini CLI, other MCP hosts | add `python3 /path/to/ai-observer/scripts/observer.py serve` to the tool's MCP server list |
+| ChatGPT | developer mode takes remote MCP servers over HTTPS: run `observer.py serve --http 8765 --token <secret>` behind an HTTPS tunnel and give ChatGPT `https://<your-host>/<secret>/mcp`. Or a Custom GPT action built from `/openapi.json`, with the secret as its bearer key |
+| Ollama | Ollama calls tools but has no MCP of its own: `python3 scripts/chat.py --model llama3.1` talks to Ollama on your computer with the Observer built in. An MCP client for Ollama works too |
+| Any OpenAI compatible API (OpenAI, LM Studio, vLLM, Groq) | `scripts/chat.py --base-url <url> --model <name>`; the key comes from `OPENAI_API_KEY` |
+| Your own code | `observer.py tools --format openai` (or `anthropic`, `gemini`, `mcp`) prints the tool definitions; send each call to `observer.py execute` or `search` |
+| Agents that read AGENTS.md | `observer.py prompt --target agents >> AGENTS.md` |
+| Models without tool calling | `chat.py --no-tools`: lessons still arrive before every request, and you record them with `/lesson triggers \| mistake \| rule` |
+
+`observer.py prompt` prints the protocol as a system prompt for any model. Serving over HTTP refuses to listen beyond your computer without a token; anything you expose to the internet should sit behind HTTPS. Which ChatGPT plans allow write tools changes over time: check OpenAI's developer mode guide.
+
+**Hand in hand with Personality.** `serve --personality /path/to/personality` adds a fourth tool, `persona`, so any MCP host gets the persona with the record. `chat.py --personality /path/to/personality` puts the persona in the system prompt and rebuilds it whenever the level or tier changes, so the persona grows inside Ollama or GPT the same way it does in Claude.
+
+```bash
+python3 scripts/chat.py --model llama3.1 --personality ../personality
+```
+
 ## Works with
 
 - **Atlas Mapper:** `observer.py export` writes the graph as an ai-blueprint, which Atlas Mapper can validate, map beside your skills and merge into another account.
@@ -92,7 +115,8 @@ short prompt (3 words): confirm scope in one line before changing anything
 ## Limits
 
 - Matching is by words and aliases, not meaning. A lesson fires when its trigger words appear; choose triggers in the words you actually type.
-- On claude.ai without an MCP connector the record lives in one memory file that is read whole once per chat; the savings above need the MCP server or a shell.
+- On claude.ai without a connector the record lives in one memory file that is read whole once per chat; the savings above need the MCP server, the HTTP server or a shell.
+- `chat.py` was tested against a stand-in OpenAI compatible server, not against every model. Small local models follow the protocol less reliably than large ones; `--no-tools` keeps the lessons working when tool calls do not.
 - A skill loads when its description matches the request. For steady use, add an instruction to use it at the start of every task.
 - Nothing here retrains the model. The learning is the graph.
 

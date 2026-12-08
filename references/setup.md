@@ -29,9 +29,18 @@ Upload the skill. Without an MCP connector the ledger lives in one memory file, 
 
 A skill loads when its description matches the request. To make it steady, add to your instructions for Claude: `Use the ai-observer skill at the start of every task.`
 
-## Other agents
+## Other AI tools
 
-Any agent that speaks MCP can use `serve`. Any agent with a shell can call `search` and `execute`. Set `OBSERVER_HOME` to share one store between agents.
+| Tool | Setup |
+|---|---|
+| Cursor, LM Studio (`mcp.json`), Gemini CLI (`settings.json`), Codex CLI (`config.toml`) | an MCP server entry with command `python3` and args `["/path/to/ai-observer/scripts/observer.py", "serve"]` |
+| ChatGPT developer mode | `observer.py serve --http 8765 --token <secret>` behind an HTTPS tunnel; connector URL `https://<host>/<secret>/mcp` |
+| Custom GPT | an action from `https://<host>/openapi.json` (run with `--public-url https://<host>`), API key auth, bearer `<secret>` |
+| Ollama, LM Studio server, OpenAI API, any OpenAI compatible API | `python3 scripts/chat.py --base-url <url> --model <name> [--personality DIR]` |
+| Function calling in your own code | `observer.py tools --format openai` (or `anthropic`, `gemini`); route each call to `call_tool` in `observer.py` |
+| Agents that read AGENTS.md or GEMINI.md | `observer.py prompt --target agents` |
+
+Set `OBSERVER_HOME` to share one store between tools. `serve` and `serve --http` take `--personality DIR` to add the persona tool.
 
 ## Atlas Mapper
 

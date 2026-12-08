@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0, 8 December 2026
+
+- Works with other AI tools, not only Claude. One `call_tool` entry point behind every interface:
+  - `serve --http PORT`: MCP over HTTP at `/mcp`, REST at `/search`, `/execute`, `/state`, `/persona`, and `/openapi.json` for Custom GPT actions. A token is required to listen beyond this computer, as a bearer header or as the first part of the path.
+  - `tools --format openai|anthropic|gemini|mcp`: tool definitions for function calling.
+  - `prompt --target tools|no-tools|agents`: the protocol as a system prompt or an AGENTS.md section.
+  - `scripts/chat.py`: a chat loop for any OpenAI compatible API (Ollama, LM Studio, OpenAI), with lessons put in front of every request, tool calls run locally, `/lesson`, `/save`, `/relapse` and `/amend` commands, and `--no-tools` for models without tool calling.
+- With the Personality skill: `serve --personality DIR` adds a `persona` tool; `chat.py --personality DIR` keeps the persona in the system prompt and rebuilds it when the level or tier changes.
+- Ledger files in the memory file format (`- [stated] L1 | ...`, `xp:` and `P1 | pattern | ...` lines) import, and `state --ledger FILE` computes level and tier from one.
+- `execute` accepts ops sent as a JSON string, which small models often do.
+- 22 tests, including the HTTP server and the chat bridge against a stand-in model server.
+
 ## 2.0.0, 8 December 2026
 
 - Two call protocol in the manner of Cloudflare's Code Mode MCP server: `search` returns only the subgraph a request needs inside a token budget, `execute` applies a validated batch of ops, all or nothing.
