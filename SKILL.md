@@ -24,6 +24,14 @@ Search with the user's request. The result lists only what applies: lessons with
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
 
+## Before you write about the work
+
+Before a README, changelog, doc, answer or commit message names a source, a method, a number or a feature, open the build and check it is there: grep the code, run the command, read the file.
+
+- Credit a source only for what the code actually takes from it. A reference the user gave is where the work started, not proof it was used.
+- Every number comes from a run you can point to.
+- Say what is new as new; do not borrow a name for it.
+
 ## After
 
 Execute one batch. Pick the op that fits what happened:

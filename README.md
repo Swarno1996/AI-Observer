@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.1.0-9a2a1c?style=flat" alt="Version 2.1.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.1.1-9a2a1c?style=flat" alt="Version 2.1.1" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
@@ -23,7 +23,7 @@ Cloudflare's API MCP server serves thousands of endpoints through two tools, `se
 | `search "<request>"` | matches the request against lesson triggers, project names and their aliases, then follows the graph up to two hops (a lesson about a project, a lesson about a project that is easily confused with it) | the lessons, patterns and confusable names that apply, ranked, cut at a token budget |
 | `execute <ops>` | checks a batch of ops, then applies all of them or none | what changed, xp earned, level and tier changes |
 
-The graph follows the Graphify method: one JSON graph, a scoped subgraph per question instead of reading files, statuses on everything that was concluded rather than stated, and a human report (`report.md`) beside it.
+The graph is built the Atlas Mapper way. A request gets back only the part of the graph it needs, inside a token budget, as Atlas Mapper's `query` returns only the lines a question needs. Every change is kept in an event log. The whole graph exports as an Atlas Mapper ai-blueprint with Atlas Mapper's own node ids, so Atlas Mapper can validate it, map it beside your skills and merge it into another account. A short `report.md` sits beside the graph for people.
 
 Measured on an example store of 80 lessons, 12 projects and 2 patterns (`examples/bench.py`, tokens estimated at four characters each):
 
@@ -33,7 +33,7 @@ Measured on an example store of 80 lessons, 12 projects and 2 patterns (`example
 | the same lessons as a flat ledger | about 6,100 |
 | one `search` for a request that touches a project | 245 to 311 |
 | one `search` for an unrelated request | 32 |
-| SKILL.md, read when the skill loads | about 870 |
+| SKILL.md, read when the skill loads | about 980 |
 | the MCP tool list | about 270 |
 
 ## Lessons that change
@@ -110,7 +110,7 @@ python3 scripts/chat.py --model llama3.1 --personality ../personality
 ## Works with
 
 - **Atlas Mapper:** `observer.py export` writes the graph as an ai-blueprint, which Atlas Mapper can validate, map beside your skills and merge into another account.
-- **The Observer app:** the same trust statuses and the same idea, that knowledge lives in a graph outside the model, in a Claude skill instead of a program on your computer.
+- **The Observer app:** the trust statuses CONFIRMED, INFERRED and REJECTED come from it (SUPERSEDED is new here), and so does the idea that knowledge lives in a graph outside the model, here as a skill instead of a program on your computer.
 
 ## Limits
 

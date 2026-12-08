@@ -20,9 +20,9 @@
 
 ## Graph
 
-`graph.json` holds nodes (lessons `L`, patterns `P`, entities `e:`), edges (`confusable_with`, `supersedes`) and an event log. Status follows the Observer app: CONFIRMED (user said it, or it held twice), INFERRED (Claude concluded it), REJECTED, SUPERSEDED.
+`graph.json` holds nodes (lessons `L`, patterns `P`, entities `e:`), edges (`confusable_with`, `supersedes`) and an event log. Statuses: CONFIRMED (user said it, or it held twice), INFERRED (Claude concluded it) and REJECTED come from the Observer app; SUPERSEDED is added here for lessons replaced by a broader one.
 
-Search works like a Graphify query, scoped by a token budget (default 300, at four characters a token):
+Search returns only the part of the graph a request needs, inside a token budget (default 300, estimated at four characters a token), the way Atlas Mapper's `query` returns only the lines a question needs:
 
 1. Seeds: lessons and patterns whose trigger words all appear in the request; entities whose name or alias appears.
 2. One hop: lessons about a matched entity.
