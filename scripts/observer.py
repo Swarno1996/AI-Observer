@@ -40,7 +40,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 GUARDS = ["note", "check", "ask", "stop"]
 ACTIVE = ("CONFIRMED", "INFERRED")
 REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5, "amend": 3, "supersede": 3,

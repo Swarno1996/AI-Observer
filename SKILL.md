@@ -24,6 +24,8 @@ Search with the user's request; it returns only the lessons, patterns and easily
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
 
+Rewriting or versioning something that exists: compare against the previous build first and list what is kept, changed or dropped. Drop nothing silently.
+
 ## Noticing a mistake
 
 Signs: the user corrects you ("no", "wrong", "again", "I said", "why did you", "not what I asked"), asks to undo or revert, the same error comes back, or you redo a step. In Claude Code and the chat bridge a detector flags such messages; elsewhere watch for them yourself.

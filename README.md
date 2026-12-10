@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.0-9a2a1c?style=flat" alt="Version 2.2.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.1-9a2a1c?style=flat" alt="Version 2.2.1" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>

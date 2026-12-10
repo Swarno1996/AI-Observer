@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1, 10 December 2026
+
+- New rule in the skill: before rewriting or versioning something that exists, compare against the previous build and list what is kept, changed or dropped; drop nothing silently. It comes from the 2.0 rewrite, which dropped working parts of 0.1 until 2.2.0 restored them.
+
 ## 2.2.0, 8 December 2026
 
 - Restored from 0.1, which the 2.0 rewrite had dropped: the signs of a correction ("no", "wrong", "again", "I said"), "be careful is not a rule", the starting guard by kind of mistake (`ask` for scope, `check` for facts, `note` otherwise), and `compact` with a cap on active lessons. `compact` now keeps the merged lesson's rule instead of dropping it.
