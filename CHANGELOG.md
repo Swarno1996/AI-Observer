@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1, 11 December 2026
+
+- New rule under Before acting: say what the user's words will do in the result before building with them. A set of website templates read a user's effect words as quiet metaphors and came out still and dull; the words described animated effects that should have been the core of each page.
+
 ## 2.3.0, 11 December 2026
 
 - Three new rules under While working, each from a real mistake:

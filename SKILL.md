@@ -20,6 +20,8 @@ Search with the user's request; it returns only the lessons, patterns and easily
 - A `?` after an id marks an INFERRED lesson: apply it, but say so if it decides anything.
 - Short prompt plus any match: ask one scoping question first. "Improve the mapper" becomes "Atlas Mapper only, or Design Atlas too?"
 
+Words the user gives for something to build (a design, an effect, a style): before building, say in one line what each word will do in the result, such as what it looks like, how it moves, how it answers scroll and touch. Confirm the line when unsure. Words that name an effect are a spec for the core of the work, not a mood for an ornament.
+
 ## While working
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
