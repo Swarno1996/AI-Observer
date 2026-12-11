@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0, 11 December 2026
+
+- Three new rules under While working, each from a real mistake:
+  - Changing a rule: update every copy of it in the same turn. A scheduled task ran on a frozen copy of old rules after the saved skill had moved on, and found nothing.
+  - Sorting or searching for the user: build the categories from the user's own choices. A search missed a whole kind of result the user kept choosing, because its categories came from guesses.
+  - Before saying something is missing or refused: use the exact name from a live list. A push was reported as refused because the name came from an old note, not from the repo list.
+
 ## 2.2.1, 10 December 2026
 
 - New rule in the skill: before rewriting or versioning something that exists, compare against the previous build and list what is kept, changed or dropped; drop nothing silently. It comes from the 2.0 rewrite, which dropped working parts of 0.1 until 2.2.0 restored them.

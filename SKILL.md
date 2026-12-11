@@ -26,6 +26,12 @@ Same error twice, or the same fix about to be tried again: stop, say what was tr
 
 Rewriting or versioning something that exists: compare against the previous build first and list what is kept, changed or dropped. Drop nothing silently.
 
+Changing a rule, setting or instruction: find every copy of it (saved skills, scheduled task prompts, config files, notes) and update them all in the same turn. A copy left behind keeps doing the old thing.
+
+Sorting or searching for the user (categories, filters, search terms): build them from what the user actually chooses, such as their own picks, saves and applications, not only from your guesses. Check them against the user's latest choices each run.
+
+Before saying something is missing, blocked or refused: confirm you used its exact name or id from a live list (repos, files, tasks), not from a note or from memory.
+
 ## Noticing a mistake
 
 Signs: the user corrects you ("no", "wrong", "again", "I said", "why did you", "not what I asked"), asks to undo or revert, the same error comes back, or you redo a step. In Claude Code and the chat bridge a detector flags such messages; elsewhere watch for them yourself.
