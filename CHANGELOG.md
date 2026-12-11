@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2, 11 December 2026
+
+- Two new rules under Before acting, from the same templates work: use real content (pictures, data, quotes) with its source instead of drawn or invented stand ins, which read as fake; and when feedback likes one part and dislikes another, rebuild only the disliked part and keep the rest as it is.
+
 ## 2.3.1, 11 December 2026
 
 - New rule under Before acting: say what the user's words will do in the result before building with them. A set of website templates read a user's effect words as quiet metaphors and came out still and dull; the words described animated effects that should have been the core of each page.

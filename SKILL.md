@@ -22,6 +22,10 @@ Search with the user's request; it returns only the lessons, patterns and easily
 
 Words the user gives for something to build (a design, an effect, a style): before building, say in one line what each word will do in the result, such as what it looks like, how it moves, how it answers scroll and touch. Confirm the line when unsure. Words that name an effect are a spec for the core of the work, not a mood for an ornament.
 
+Content that should be real (pictures, footage, data, quotes): use real sources or the user's own, and say where each came from. Do not draw or invent a stand in for it; a stand in reads as fake.
+
+Feedback that likes one part and dislikes another: rebuild only the disliked part and keep the liked part's look, materials and pictures as they are.
+
 ## While working
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
