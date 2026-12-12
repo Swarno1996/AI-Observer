@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.3, 12 December 2026
+
+- New rule under Before acting for visual or creative work: start from a reference, model real form instead of imitating it, and build the signature part alone, then compare a screenshot side by side with the reference and with the best earlier result the user liked before building the rest or showing it. One template was rebuilt three times without this, because each version was judged by whether it ran rather than by how it looked next to what the user meant.
+
 ## 2.3.2, 11 December 2026
 
 - Two new rules under Before acting, from the same templates work: use real content (pictures, data, quotes) with its source instead of drawn or invented stand ins, which read as fake; and when feedback likes one part and dislikes another, rebuild only the disliked part and keep the rest as it is.
