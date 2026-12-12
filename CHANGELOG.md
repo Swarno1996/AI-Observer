@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4, 12 December 2026
+
+- New rule under Before acting: record the whole path of a process (start, failures, findings, the working fix) as lessons in the ledger, and keep that history out of what you ship; a published repo holds only what its users need now.
+
 ## 2.3.3, 12 December 2026
 
 - New rule under Before acting for visual or creative work: start from a reference, model real form instead of imitating it, and build the signature part alone, then compare a screenshot side by side with the reference and with the best earlier result the user liked before building the rest or showing it. One template was rebuilt three times without this, because each version was judged by whether it ran rather than by how it looked next to what the user meant.

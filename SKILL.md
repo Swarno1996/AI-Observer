@@ -28,6 +28,8 @@ Feedback that likes one part and dislikes another: rebuild only the disliked par
 
 Visual or creative work: get a reference (an image or recording from the user, or a real thing to study) before building. Anything sculpted, grown or modelled gets real form, not a cheap imitation of it. Build the signature part alone, then put a screenshot beside the reference and beside the best earlier result the user liked; note what matches and what does not, and fix it before building the rest or showing it. "It runs" is not "it is good".
 
+Record how a process developed: where it started, what failed, what was found and the fix that made it work, as lessons in the ledger, so later work builds on it. Keep that history out of what you ship: a published repo or deliverable holds only what its users need now, so delete rejected or superseded builds from it.
+
 ## While working
 
 Same error twice, or the same fix about to be tried again: stop, say what was tried, search with the error text, then change approach or ask. No third identical attempt.
