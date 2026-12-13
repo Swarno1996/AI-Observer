@@ -5,14 +5,14 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.3.4-9a2a1c?style=flat" alt="Version 2.3.4" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.3.5-9a2a1c?style=flat" alt="Version 2.3.5" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
 
 **AI Observer** is a skill for Claude and other AI tools that remembers the model's mistakes and what fixed them, checks every new request against that record, and stops before the same mistake happens twice. It keeps the record as a small graph and hands Claude only the part a request needs, so growing the record does not grow the cost of every chat.
 
-A model forgets between chats. It also takes a short prompt at face value: "improve the mapper" can send it into the wrong repo even when the same thing went wrong yesterday. The Observer charts that rock once. Next time the words come up, the lesson comes back with its guard, and Claude asks "which repo?" before touching anything.
+A model forgets between chats. It also takes a short prompt at face value: "deploy the site" can send it into the wrong repo even when the same thing went wrong yesterday. The Observer charts that rock once. Next time the words come up, the lesson comes back with its guard, and Claude asks "which repo?" before touching anything.
 
 ## Two calls, never the whole store
 
@@ -33,7 +33,7 @@ Measured on an example store of 80 lessons, 12 projects and 2 patterns (`example
 | the same lessons as a flat ledger | about 6,100 |
 | one `search` for a request that touches a project | 245 to 311 |
 | one `search` for an unrelated request | 32 |
-| SKILL.md, read when the skill loads | about 1,300 |
+| SKILL.md, read when the skill loads | about 1,900 |
 | the MCP tool list | about 270 |
 
 ## Lessons that change

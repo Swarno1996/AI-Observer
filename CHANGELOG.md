@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.5, 13 December 2026
+
+- Examples are generic (Site Repo and Docs Repo) instead of drawn from the author's own repos, in SKILL.md, the README, the ops reference and the tests.
+- A new user's ledger is created with the first lesson they approve; before, nothing told Claude to create it, so the skill had nothing to read.
+
 ## 2.3.4, 12 December 2026
 
 - New rule under Before acting: record the whole path of a process (start, failures, findings, the working fix) as lessons in the ledger, and keep that history out of what you ship; a published repo holds only what its users need now.

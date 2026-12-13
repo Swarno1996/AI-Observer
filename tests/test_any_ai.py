@@ -115,14 +115,14 @@ class FormatTests(unittest.TestCase):
             path = os.path.join(d, "observer-ledger.md")
             with open(path, "w") as fh:
                 fh.write("---\nname: observer-ledger\n---\n- [stated] xp: 85\n"
-                         "- [stated] L1 | ask | update mapper; design atlas | changed two repos | ask which repo | s1 r0 | 2026-12-06\n"
+                         "- [stated] L1 | ask | deploy site; docs repo | deployed two repos | ask which repo | s1 r0 | 2026-12-06\n"
                          "- [stated] P1 | pattern | * | writes long prompts, sometimes short ones\n")
             g = ob.empty_graph()
             ok, _ = ob.import_ledger(g, path)
             self.assertTrue(ok)
             self.assertEqual(g["xp"], 85)
             self.assertEqual(g["nodes"]["L1"]["saves"], 1)
-            self.assertIn("pattern: writes long prompts", ob.search(g, "update mapper"))
+            self.assertIn("pattern: writes long prompts", ob.search(g, "deploy site"))
             out = subprocess.run([sys.executable, os.path.join(SCRIPTS, "observer.py"), "state", "--ledger", path],
                                  capture_output=True, text=True).stdout
             self.assertEqual(json.loads(out)["tier"], 2)

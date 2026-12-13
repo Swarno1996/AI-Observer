@@ -75,12 +75,12 @@ Stats in `state.json`: memory (active lessons), insight (confirmed patterns), ad
 
 ## Memory file fallback (no shell, no MCP)
 
-One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat. One line per active lesson, an `xp:` line, a `proposals:` line (accepted and declined), an optional `autonomy:` pin, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
+One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat, and created with the first lesson the user approves when it does not exist yet. One line per active lesson, an `xp:` line, a `proposals:` line (accepted and declined), an optional `autonomy:` pin, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
 
 ```
 - [stated] xp: 30
 - [stated] proposals: a4 d1
-- [stated] L2 | stop | update mapper; improve atlas | short prompt changed two linked repos | for any linked repo pair, ask which one before editing | s3 r1 | 2026-12-08
+- [stated] L2 | stop | deploy site; ship docs | short prompt deployed two linked repos | for any linked repo pair, ask which one before editing | s3 r1 | 2026-12-08
 - [stated] P1 | pattern | * | writes long, loosely structured prompts and sometimes short ones
 ```
 

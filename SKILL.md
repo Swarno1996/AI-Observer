@@ -10,7 +10,7 @@ Two calls, never the whole store. Search before acting, execute after.
 
 ## Where the calls go
 
-First that exists: MCP tools `search`/`execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `execute '<json>'`; else the memory file `observer-ledger.md` (such as `/areas/observer-ledger.md`), read once per chat (format and `state --ledger` in `references/ops.md`). Never reread other memory files to recover lessons.
+First that exists: MCP tools `search`/`execute` (server `ai-observer`); a shell with `python3 scripts/observer.py search "<request>"` and `execute '<json>'`; else the memory file `observer-ledger.md` (such as `/areas/observer-ledger.md`), read once per chat (format and `state --ledger` in `references/ops.md`). No ledger yet: create that memory file with the first lesson the user approves; the MCP server and `init` create the graph store the same way. Never reread other memory files to recover lessons.
 
 ## Before acting
 
@@ -18,7 +18,7 @@ Search with the user's request; it returns only the lessons, patterns and easily
 
 - `NOTE` follow the rule. `CHECK` verify it holds first. `ASK` confirm scope in one line before changing anything. `STOP` change nothing until the user answers.
 - A `?` after an id marks an INFERRED lesson: apply it, but say so if it decides anything.
-- Short prompt plus any match: ask one scoping question first. "Improve the mapper" becomes "Atlas Mapper only, or Design Atlas too?"
+- Short prompt plus any match: ask one scoping question first. "Deploy the site" becomes "Site Repo only, or Docs Repo too?"
 
 Words the user gives for something to build (a design, an effect, a style): before building, say in one line what each word will do in the result, such as what it looks like, how it moves, how it answers scroll and touch. Confirm the line when unsure. Words that name an effect are a spec for the core of the work, not a mood for an ornament.
 
@@ -82,7 +82,7 @@ The search header shows your autonomy, earned by tier and by judgement (the shar
 | a project name, or two names easily mixed up | `entity` with `aliases`, `confusable_with` |
 | how the user works, stated by them | `pattern` |
 
-Example: `[{"op":"record","triggers":["update mapper"],"about":["Atlas Mapper"],"mistake":"short prompt changed two repos","rule":"ask which repo before editing","guard":"ask"}]`. Full fields: `references/ops.md`.
+Example: `[{"op":"record","triggers":["deploy site"],"about":["Site Repo"],"mistake":"short prompt deployed the docs repo too","rule":"ask which repo before deploying","guard":"ask"}]`. Full fields: `references/ops.md`.
 
 Rules for a good lesson: triggers are the words the user will type next time; the rule is an action or check precise enough to follow without this chat ("be careful" is not a rule); one lesson per mistake (amend, do not duplicate). Start the guard at `ask` when scope was the problem, `check` when a fact or state was, `note` otherwise. Show the result line of the execute call to the user in one sentence.
 

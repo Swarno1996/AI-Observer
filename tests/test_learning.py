@@ -26,7 +26,7 @@ def record(triggers, rule="r", asked=False, **kw):
 class DetectorTests(unittest.TestCase):
     def test_corrections_are_flagged(self):
         for text in ("Why did you complete ignore the previous build?", "no, the other repo",
-                     "that's wrong", "I said only the mapper", "please revert that", "you changed the readme again"):
+                     "that's wrong", "I said only the site", "please revert that", "you changed the readme again"):
             self.assertTrue(ob.correction_signals(text), text)
 
     def test_plain_requests_are_not_flagged(self):
@@ -110,7 +110,7 @@ class LedgerTests(unittest.TestCase):
             path = os.path.join(d, "observer-ledger.md")
             with open(path, "w") as fh:
                 fh.write("- [stated] xp: 24\n- [stated] proposals: a3 d1\n- [stated] autonomy: ask\n"
-                         "- [stated] L1 | ask | mapper | m | r | s0 r0 | 2026-12-06\n")
+                         "- [stated] L1 | ask | site | m | r | s0 r0 | 2026-12-06\n")
             g = ob.empty_graph()
             self.assertTrue(ob.import_ledger(g, path)[0])
             st = ob.stats(g)
