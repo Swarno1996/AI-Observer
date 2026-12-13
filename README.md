@@ -83,7 +83,7 @@ After every change the Observer writes `state.json`. The [Personality](https://g
 ## Install
 
 ```bash
-git clone https://github.com/Swarno1996/-AI-Observer ai-observer
+git clone https://github.com/Swarno1996/AI-Observer ai-observer
 python3 ai-observer/scripts/observer.py init
 claude mcp add ai-observer -- python3 /path/to/ai-observer/scripts/observer.py serve
 ```
