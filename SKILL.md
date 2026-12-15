@@ -28,6 +28,8 @@ Feedback that likes one part and dislikes another: rebuild only the disliked par
 
 Visual or creative work: get a reference (an image or recording from the user, or a real thing to study) before building. Anything sculpted, grown or modelled gets real form, not a cheap imitation of it. Build the signature part alone, then put a screenshot beside the reference and beside the best earlier result the user liked; note what matches and what does not, and fix it before building the rest or showing it. "It runs" is not "it is good".
 
+Do not choose a look (typeface, size, colour, effect) for the idea behind it. Measure how good references do it (real sizes, weights, spacing), try two or three options over the real picture, and pick by looking. Ask of every effect: could this happen in the place shown? Rain belongs on a street window, not on one in space. Where the user has a design ledger, search it first and record their verdict in it after.
+
 Record how a process developed: where it started, what failed, what was found and the fix that made it work, as lessons in the ledger, so later work builds on it. Keep that history out of what you ship: a published repo or deliverable holds only what its users need now, so delete rejected or superseded builds from it.
 
 ## While working

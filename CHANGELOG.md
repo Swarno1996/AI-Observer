@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.6, 15 December 2026
+
+- New rule under Before acting for visual work: choose a look from measured references and by eye over the real picture, not for the idea behind it, and check that every effect could happen in the place shown. A page was rejected because its typeface was picked for its story and its effect could not exist in its setting, although the build had a reference for the scene.
+
 ## 2.3.5, 13 December 2026
 
 - Examples are generic (Site Repo and Docs Repo) instead of drawn from the author's own repos, in SKILL.md, the README, the ops reference and the tests.
