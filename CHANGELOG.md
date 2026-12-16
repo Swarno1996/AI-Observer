@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0, 16 December 2026
+
+- Ledgers can be shared. `share` writes chosen lessons for others, in general words and without project names, patterns or the stories behind them, or the whole record for your own next account. `import` shows a plan first, then takes lessons in; `review` settles what two ledgers say differently, once; `packs` and `forget` list and remove what was imported.
+- No collisions: the same lesson is kept once however often or from whom it arrives, every lesson gets its own number here, newer versions update, close ones wait for a decision, and entries of other ledger types in the same file are left alone. Packs and Design Atlas packs share one format (`scripts/ledgerpack.py`), which Atlas Mapper reads as it is.
+- Imported lessons start as claims: at most `check`, no xp, after the user's own, and confirmed when they have held here twice. Hidden characters, instructions aimed at the AI and commands that fetch and run code are refused.
+- `ledger` writes the graph back as memory file lines, and `import-ledger` into an empty store keeps lesson numbers. Before, L12 could come back as L3 when lessons in between were gone.
+- `export` ids now come from the words of a lesson instead of its number. Before, the first lessons of two accounts could look like the same one to Atlas Mapper.
+- "Fill my lesson ledger from our past chats" is described in the skill: one lesson per real mistake, each shown before it is recorded.
+
 ## 2.3.6, 15 December 2026
 
 - New rule under Before acting for visual work: choose a look from measured references and by eye over the real picture, not for the idea behind it, and check that every effect could happen in the place shown. A page was rejected because its typeface was picked for its story and its effect could not exist in its setting, although the build had a reference for the scene.

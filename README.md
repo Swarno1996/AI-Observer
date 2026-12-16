@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.3.6-9a2a1c?style=flat" alt="Version 2.3.6" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.4.0-9a2a1c?style=flat" alt="Version 2.4.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
@@ -31,9 +31,9 @@ Measured on an example store of 80 lessons, 12 projects and 2 patterns (`example
 |---|---|
 | the whole graph | about 14,600 |
 | the same lessons as a flat ledger | about 6,100 |
-| one `search` for a request that touches a project | 245 to 311 |
-| one `search` for an unrelated request | 32 |
-| SKILL.md, read when the skill loads | about 1,900 |
+| one `search` for a request that touches a project | 242 to 253 |
+| one `search` for an unrelated request | 36 |
+| SKILL.md, read when the skill loads | about 2,400 |
 | the MCP tool list | about 270 |
 
 ## Lessons that change
@@ -79,6 +79,18 @@ Every xp point comes from a recorded event: a lesson from the user 10, an observ
 | V | 15 | 90% | 40 |
 
 After every change the Observer writes `state.json`. The [Personality](https://github.com/Swarno1996/Personality) skill reads it and gives the growth a voice and a face; the Observer itself has none.
+
+## Share a ledger
+
+What one person's AI got wrong can keep another's from doing the same. A ledger leaves as one pack file:
+
+| Say | What happens |
+|---|---|
+| "Export my lesson ledger for my other account." | The whole record goes into one file: lessons, saves, level and history. Import it there and it continues where it was. |
+| "Make a pack of our release lessons for the team." | You choose the lessons. They go in general words, without project names, your habits or the stories behind them, and you read the result before it is written. |
+| "Import this ledger." | You see a plan first. A lesson you already have is skipped, a close one waits for your decision, and the rest come in as claims that must hold here twice before they count as confirmed. |
+
+Imported lessons never outrank yours, cannot stop the work, bring no xp, and leave again with one command. Two ledgers never mix up their numbers: your L1 stays your L1. The same format carries the design ledger of [Design Atlas](https://github.com/Swarno1996/Design-Atlas), and each skill takes only its own entries, so one file can hold both. Commands: [`references/ops.md`](references/ops.md).
 
 ## Install
 
@@ -128,7 +140,8 @@ python3 scripts/chat.py --model llama3.1 --personality ../personality
 
 ## Works with
 
-- **Atlas Mapper:** `observer.py export` writes the graph as an ai-blueprint, which Atlas Mapper can validate, map beside your skills and merge into another account.
+- **Atlas Mapper:** `observer.py export` and every pack are ai-blueprint files, which Atlas Mapper can validate, map beside your skills and merge.
+- **Design Atlas:** its design ledger remembers which looks held; this one remembers which mistakes not to repeat. Packs of both use one format.
 - **The Observer app:** the trust statuses CONFIRMED, INFERRED and REJECTED come from it (SUPERSEDED is new here), and so does the idea that knowledge lives in a graph outside the model, here as a skill instead of a program on your computer.
 
 ## Limits
@@ -137,6 +150,7 @@ python3 scripts/chat.py --model llama3.1 --personality ../personality
 - On claude.ai without a connector the record lives in one memory file that is read whole once per chat; the savings above need the MCP server, the HTTP server or a shell.
 - `chat.py` was tested against a stand-in OpenAI compatible server, not against every model. Small local models follow the protocol less reliably than large ones; `--no-tools` keeps the lessons working when tool calls do not.
 - A skill loads when its description matches the request. For steady use, add an instruction to use it at the start of every task.
+- The checks on imported packs catch known shapes, not every trick. Import from people you trust and read the plan.
 - Nothing here retrains the model. The learning is the graph.
 
 ## Tests

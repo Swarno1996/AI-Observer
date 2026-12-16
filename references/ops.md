@@ -73,6 +73,31 @@ Discipline = saves / (saves + relapses). Recording many lessons raises the level
 
 Stats in `state.json`: memory (active lessons), insight (confirmed patterns), adaptability (amends and supersedes), saves, relapses, discipline, streak, best streak, plus the last event.
 
+## Packs
+
+A pack carries lessons from one ledger to another. It is an ai-blueprint file with the type `ai-observer`, so Atlas Mapper can validate, scan, map and merge it. Nothing is written until `--write`.
+
+```bash
+python3 scripts/observer.py share --for others --ids L2,L5 --name "Release habits" --general general.json --names "Acme,Jo" --write habits.json
+python3 scripts/observer.py share --for me --name "My record" --write mine.json
+python3 scripts/observer.py import habits.json            # the plan; --write does it, --as-mine for your own record
+python3 scripts/observer.py review                        # then: review 1 mine|theirs|both
+python3 scripts/observer.py forget "Release habits"
+```
+
+`--general` holds the wording for others: `{"L2": {"rule": "...", "triggers": ["..."], "mistake": "..."}}`. Without a `mistake` there, the story stays with you.
+
+| When two ledgers meet | Result |
+|---|---|
+| the same rule, from anyone, any number of times | kept once |
+| `L1` here and `L1` there | different lessons: each gets its own number here |
+| a newer wording from the ledger it was born in | updates the old one and keeps it as a version, unless you amended it |
+| nearly the same words | waits in `review`; decided once, not asked again |
+| a design ledger's entries in the same file | left for the Design Atlas skill |
+| hidden characters, instructions aimed at the AI, commands that fetch and run code | refused and listed |
+
+Imported lessons are INFERRED with their guard at most at `check` (the sender's guard is kept as `their_guard`), bring no xp, and lose the `*` trigger. A save here counts as your own and confirms the lesson after two. `--as-mine` into an empty ledger brings back everything exactly; into one in use it adds what is missing without adding xp twice.
+
 ## Memory file fallback (no shell, no MCP)
 
 One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.md`), read once per chat, and created with the first lesson the user approves when it does not exist yet. One line per active lesson, an `xp:` line, a `proposals:` line (accepted and declined), an optional `autonomy:` pin, and pattern lines. A memory system that tags its lines may put `- [stated] ` in front; the lines still read the same:
@@ -84,4 +109,6 @@ One memory file named `observer-ledger.md` (for example `/areas/observer-ledger.
 - [stated] P1 | pattern | * | writes long, loosely structured prompts and sometimes short ones
 ```
 
-Apply ops by editing lines with the same rules, asking first as the autonomy says: `record` adds a line and 10 xp (and one accepted proposal when the user approved it, one declined when they refused), `save` raises `s` and adds 5 xp, `relapse` raises `r` and moves the guard up a step, `amend` rewrites the rule. `observer.py state --ledger FILE` computes level and tier from such a file, and `observer.py import-ledger FILE` turns it into a graph. This path reads the whole ledger, so keep it under 40 lines.
+`ledger: ob_...` is the ledger's own random name, made when it is first shared or written out; keep the line, so a pack from this ledger is recognised later. An imported lesson ends with where it came from: `| from Release habits (ob_1a2b3c4d:L5, stop)`, and `changed` in the brackets once you amended it.
+
+Apply ops by editing lines with the same rules, asking first as the autonomy says: `record` adds a line and 10 xp (and one accepted proposal when the user approved it, one declined when they refused), `save` raises `s` and adds 5 xp, `relapse` raises `r` and moves the guard up a step, `amend` rewrites the rule. `observer.py state --ledger FILE` computes level and tier from such a file, `observer.py import-ledger FILE` turns it into a graph with the same numbers, and `observer.py ledger --prefix "- [stated] "` turns the graph back into lines. This path reads the whole ledger, so keep it under 40 lines.

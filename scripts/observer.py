@@ -23,8 +23,17 @@ Helpers
   report                    report.md for people: stats, hotspots, open items, history
   show <id>                 one node with its version history
   hook                      Claude Code UserPromptSubmit hook (prompt JSON on stdin)
-  export --out f.json       ai-blueprint for Atlas Mapper (map, validate, merge)
+  export --out f.json       the whole graph as an ai-blueprint for Atlas Mapper (map, validate, merge)
   import-ledger ledger.md   bring in a ledger file (0.1 format or the memory file format)
+  ledger [--out f.md]       write the graph as memory file lines (the way back from import-ledger)
+
+Sharing (nothing is written until --write)
+  share --for others --ids L2,L5 --name N [--general f.json] [--names "Acme,Jo"] [--write f]
+                            chosen lessons, in general words, with project names taken out
+  share --for me --name N --write f     everything, for your own next account
+  import f [--as-mine] [--write]        take lessons in: known ones are skipped, close ones are asked about
+  review [N mine|theirs|both]           decide what two ledgers say differently, once
+  packs | forget NAME                   what was imported, and take all of it out again
   compact [--write]         merge lessons whose triggers sit inside another's, retire idle ones over the cap
 
 Store: --home, else $OBSERVER_HOME, else ~/.observer   (graph.json, state.json)
@@ -40,7 +49,11 @@ import re
 import subprocess
 import sys
 
-VERSION = "2.3.6"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledgerpack as lp  # noqa: E402
+
+VERSION = "2.4.0"
+TYPE = "ai-observer"
 GUARDS = ["note", "check", "ask", "stop"]
 ACTIVE = ("CONFIRMED", "INFERRED")
 REWARD = {"record_confirmed": 10, "record_inferred": 4, "confirm": 6, "save": 5, "amend": 3, "supersede": 3,
@@ -247,7 +260,8 @@ def search(g, request, budget=300):
                 if n["kind"] == "lesson" and other in n.get("about", []):
                     add(lid, 1, "near " + g["nodes"][other]["name"])
 
-    ranked = sorted(scores, key=lambda i: (-scores[i], -GUARDS.index(g["nodes"][i].get("guard", "note"))
+    # at the same strength the user's own lessons come before imported ones
+    ranked = sorted(scores, key=lambda i: (-scores[i], bool(g["nodes"][i].get("from")), -GUARDS.index(g["nodes"][i].get("guard", "note"))
                                            if g["nodes"][i]["kind"] == "lesson" else 0, i))
     lines = []
     lessons = [i for i in ranked if g["nodes"][i]["kind"] == "lesson"]
@@ -260,9 +274,11 @@ def search(g, request, budget=300):
     for i in lessons:
         n = g["nodes"][i]
         mark = "" if n["status"] == "CONFIRMED" else "?"
-        lines.append("%s%s [%s] %s | was: %s | %s | s%d r%d v%d" % (
-            i, mark, n["guard"].upper(), n["rule"], n["mistake"], "; ".join(why[i]),
-            n.get("saves", 0), n.get("relapses", 0), len(n.get("versions", [])) + 1))
+        was = " | was: " + n["mistake"] if n["mistake"] else ""
+        lines.append("%s%s [%s] %s%s | %s | s%d r%d v%d%s" % (
+            i, mark, n["guard"].upper(), n["rule"], was, "; ".join(why[i]),
+            n.get("saves", 0), n.get("relapses", 0), len(n.get("versions", [])) + 1,
+            " | from " + n["from"] if n.get("from") else ""))
     for i in patterns:
         n = g["nodes"][i]
         lines.append("%s%s pattern: %s" % (i, "" if n["status"] == "CONFIRMED" else "?", n["text"]))
@@ -419,6 +435,8 @@ def apply_op(g, op, log):
         if op.get("about"):
             n["about"] = link_about(g, op["about"])
         n["updated"] = t
+        if n.get("from"):
+            n["edited"] = True                           # an update of the pack must not undo this
         event("amend", op["id"], REWARD["amend"], op["reason"])
     elif kind == "supersede":
         lid = new_lesson(g, dict(op, source="user"))
@@ -446,6 +464,8 @@ def apply_op(g, op, log):
         n["triggers"] = sorted(set(n["triggers"] + lower_list(op.get("add_triggers", []))))
         if op.get("rule"):
             n["rule"] = op["rule"].strip()
+            if n.get("from"):
+                n["edited"] = True
         n["updated"] = t
         event("relapse", op["id"], REWARD["relapse"], op.get("note", "guard now %s" % n["guard"]))
     elif kind == "confirm":
@@ -499,13 +519,13 @@ def compact_plan(g, cap=CAP_LESSONS):
     plan, merged = [], set()
     for i, n in active:
         for j, o in active:
-            if i != j and j not in merged and set(n["triggers"]) < set(o["triggers"]):
+            if i != j and j not in merged and n.get("from") == o.get("from") and set(n["triggers"]) < set(o["triggers"]):
                 plan.append(("merge", i, j))
                 merged.add(i)
                 break
     left = [(i, n) for i, n in active if i not in merged]
     idle = sorted([(i, n) for i, n in left if not n.get("saves") and not n.get("relapses")],
-                  key=lambda x: x[1].get("updated", ""))
+                  key=lambda x: (not x[1].get("from"), x[1].get("updated", "")))      # imported ones go first
     for i, _ in idle[:max(0, len(left) - cap)]:
         plan.append(("retire", i, None))
     return plan
@@ -587,76 +607,355 @@ def bp_id(kind, domain, title):
     return "k_" + hashlib.sha1(("%s|%s|%s" % (kind, norm(domain), norm(title))).encode("utf-8")).hexdigest()[:12]
 
 
-def export(g, sensitivity="internal"):
-    t = now()
-    nodes, edges, ledger, idmap = [], [], [], {}
-    for nid, n in g["nodes"].items():
+def ledger_id(g):
+    """The name of this ledger in packs: random, says nothing about the user, stays the same."""
+    if not g.get("ledger_id"):
+        g["ledger_id"] = lp.new_ledger_id("ob")
+    return g["ledger_id"]
+
+
+LESSON_DATA = ("triggers", "mistake", "rule", "guard")
+OWNER_DATA = LESSON_DATA + ("status", "source", "saves", "relapses", "versions", "created", "from", "their_guard", "edited")
+
+
+def as_node(g, nid, n, fields):
+    base = {"author": n.get("author") or ledger_id(g), "local": n.get("local") or nid, "updated": n.get("updated") or n.get("created"),
+            "confidence": "stated" if n.get("source", "user") == "user" else "observed",
+            "retired": n.get("status") in ("REJECTED", "SUPERSEDED", "RETIRED")}
+    if n["kind"] == "lesson":
+        data = {f: n[f] for f in fields if f in n}
+        body = "Rule: %s Guard: %s. Triggers: %s.%s" % (n["rule"], n["guard"], "; ".join(n["triggers"]),
+                                                       " Mistake: " + n["mistake"] if n.get("mistake") and "mistake" in fields else "")
+        return dict(base, kind="casebook", domain="lesson", title=n["rule"], body=body, data=dict(data, type="lesson"))
+    if n["kind"] == "pattern":
+        return dict(base, kind="fact", domain="pattern", title=n["text"], body=n["text"],
+                    data=dict({f: n[f] for f in ("text", "triggers", "status", "source", "created") if f in n}, type="pattern"))
+    return dict(base, kind="fact", domain="entity", title=n["name"], body="Known as: %s." % ", ".join([n["name"]] + n.get("aliases", [])),
+                data=dict({f: n[f] for f in ("name", "aliases", "status", "created") if f in n}, type="entity"))
+
+
+def share(g, name, audience, ids=None, general=None, names=(), licence="", note=""):
+    """Returns (pack, text to show, problems). For others: only the lessons named in ids, in the general words given
+    for them, without the story behind them unless those words hold one. Patterns and project names never go."""
+    general, left = general or {}, []
+    if audience == "me":
+        chosen = [(i, n) for i, n in g["nodes"].items()]
+        fields = OWNER_DATA
+    else:
+        bad = [i for i in ids or [] if g["nodes"].get(i, {}).get("kind") != "lesson"]
+        if bad:
+            return None, "", ["no lesson %s" % i for i in bad]
+        out_names = {x: "the project" for n in g["nodes"].values() if n["kind"] == "entity" for x in [n["name"]] + n.get("aliases", [])}
+        out_names.update({x.strip(): "the project" for x in names if x.strip()})
+        chosen, fields = [], LESSON_DATA
+        for i in ids or []:
+            n = dict(g["nodes"][i])
+            if n["status"] not in ACTIVE:
+                left.append("%s (%s)" % (i, n["status"].lower()))
+                continue
+            words_ = general.get(i, {})
+            n["mistake"] = words_.get("mistake", "")          # the story is the user's own unless rewritten for others
+            n["rule"] = words_.get("rule", n["rule"])
+            n["triggers"] = lower_list(words_.get("triggers", [t for t in n["triggers"] if "[[" not in t and t != "*"]))
+            n = lp.scrub(n, out_names)
+            n["triggers"] = [t for t in n["triggers"] if "the project" not in t]
+            if not n["triggers"]:
+                left.append("%s (no general trigger left: give it some in --general)" % i)
+                continue
+            chosen.append((i, n))
+        name, note = lp.scrub(name, out_names), lp.scrub(note, out_names)
+    nodes = lp.unique_titles([as_node(g, i, n, fields) for i, n in chosen])
+    idmap = {i: lp.node_id(x["kind"], TYPE + "/" + x["domain"], x["title"]) for (i, _), x in zip(chosen, nodes)}
+    edges = []
+    if audience == "me":
+        rels = {"supersedes": "replaces", "confusable_with": "related"}
+        edges = [{"from": idmap[e["src"]], "to": idmap[e["dst"]], "rel": rels.get(e["rel"], "related")}
+                 for e in g["edges"] if e["src"] in idmap and e["dst"] in idmap]
+        edges += [{"from": idmap[i], "to": idmap[x], "rel": "part_of"} for i, n in chosen for x in n.get("about", []) if x in idmap]
+    pack = lp.write_pack(TYPE, name, audience, ledger_id(g), nodes, edges, licence, note, carry={"graph": g})
+    show_ = ["WOULD LEAVE in \"%s\" for %s: %d entries" % (name, audience, len(nodes))]
+    if audience == "me":
+        show_.append("This holds the whole record, stories and project names included. It is for the user's own next account, not for posting.")
+    for i, n in chosen:
         if n["kind"] == "lesson":
-            kind, dom, title = "casebook", "observer/lessons", "%s %s" % (nid, n["triggers"][0] if n["triggers"] else "")
-            body = "Mistake: %s. Rule: %s. Guard: %s. Triggers: %s. Saves %d, relapses %d, status %s." % (
-                n["mistake"], n["rule"], n["guard"], "; ".join(n["triggers"]), n["saves"], n["relapses"], n["status"])
-        elif n["kind"] == "pattern":
-            kind, dom, title, body = "fact", "observer/patterns", "%s %s" % (nid, n["text"][:40]), n["text"]
+            show_.append("  %s [%s] %s%s  | triggers: %s" % (i, n["guard"], n["rule"], " | was: " + n["mistake"] if n.get("mistake") else "", "; ".join(n["triggers"])))
+    if left:
+        show_.append("STAYS HERE: " + ", ".join(left))
+    problems = []
+    if audience != "me":
+        show_.append("STAYS HERE: your patterns, project names, counts and the story behind each lesson")
+        words_ = lp.proper_names(t for x in pack["nodes"] for _, t in lp.strings(x["data"]))
+        if words_:
+            show_.append("LOOK AT THESE WORDS, they may be names: " + ", ".join(words_[:30]))
+        problems = sorted({"%s in %s (%s)" % x for nd in pack["nodes"] for x in lp.secrets_in({k: nd[k] for k in ("title", "body", "data")})})
+        if not chosen:
+            problems.append("no lesson chosen: name them with --ids, such as --ids L2,L5")
+    return pack, "\n".join(show_), problems
+
+
+def export(g, sensitivity="internal"):
+    """The whole graph for Atlas Mapper. The ids come from the words of each lesson, not from its number, so two
+    accounts' L1 never mix and the same lesson from two accounts is recognised."""
+    bp = share(g, "AI Observer graph", "me")[0]
+    bp["ledger_pack"].pop("carry", None)
+    for n in bp["nodes"]:
+        n["sensitivity"] = sensitivity
+    bp["ledger_pack"]["checksum"] = lp.fingerprint([bp["nodes"], bp["edges"]])
+    return bp
+
+
+def compare_row(g, nid, n):
+    nd = as_node(g, nid, n, LESSON_DATA)
+    same = {"lesson": lambda: [sorted(n["triggers"]), n["rule"], n.get("their_guard") or n["guard"]],
+            "pattern": lambda: n["text"], "entity": lambda: n["name"].lower()}[n["kind"]]()
+    like = {"lesson": lambda: n["rule"], "pattern": lambda: n["text"], "entity": lambda: ""}[n["kind"]]()
+    return {"id": lp.node_id(nd["kind"], TYPE + "/" + nd["domain"], nd["title"]), "author": nd["author"], "local": nd["local"],
+            "updated": nd["updated"] or "", "same": same, "like": like, "group": n["kind"], "edited": n.get("edited"), "nid": nid, "n": n}
+
+
+def named(r):
+    n = r["n"]
+    return "%s %s" % (r.get("nid") or r["local"], {"lesson": n.get("rule"), "pattern": n.get("text"), "entity": n.get("name")}[n["kind"]][:110])
+
+
+def read_lessons(pk, as_mine):
+    rows = []
+    text = lambda d, f: d[f] if isinstance(d.get(f), str) else ""
+    texts = lambda d, f: [x for x in d.get(f, []) if isinstance(x, str)] if isinstance(d.get(f), list) else []
+    count = lambda d, f: max(0, d[f]) if isinstance(d.get(f), int) and not isinstance(d.get(f), bool) else 0
+    for nd in pk["nodes"]:
+        d, what = nd["data"], nd["data"].get("type")
+        title = text(d, {"lesson": "rule", "pattern": "text", "entity": "name"}.get(what, ""))
+        if not title or not lp.norm(nd["title"]).startswith(lp.norm(title)):
+            pk["refused"].append((str(nd.get("title", "?"))[:70], ["not a lesson, pattern or name this ledger can read"]))
+            continue
+        if what != "lesson" and not as_mine:
+            continue                                         # how someone else works says nothing about this user
+        base = {"kind": what, "author": str(nd.get("author") or pk["ledger_id"])[:40], "local": str(nd.get("local", ""))[:12],
+                "created": text(d, "created") or now(), "updated": str(nd.get("updated") or "")[:25]}
+        if what == "lesson":
+            guard = text(d, "guard") if text(d, "guard") in GUARDS else "check"
+            trig = [t for t in lower_list(texts(d, "triggers")) if as_mine or t != "*"][:20]
+            if not trig:
+                pk["refused"].append((title[:70], ["no trigger words"]))
+                continue
+            n = dict(base, triggers=trig, mistake=text(d, "mistake"), rule=title, about=[], versions=[])
+            if as_mine:
+                n.update(guard=guard, status=text(d, "status") or "CONFIRMED", source=text(d, "source") or "user",
+                         saves=count(d, "saves"), relapses=count(d, "relapses"))
+                n.update({f: d[f] for f in ("from", "their_guard") if text(d, f)})
+            else:
+                # someone else's lesson starts as a claim: it may ask to check, but cannot stop the work until it has held here
+                n.update(guard=GUARDS[min(GUARDS.index(guard), 1)], their_guard=guard, status="INFERRED", source="imported",
+                         saves=0, relapses=0)
+                n["from"] = pk["name"]
+        elif what == "pattern":
+            n = dict(base, text=title, triggers=lower_list(texts(d, "triggers")) or ["*"], status=text(d, "status") or "CONFIRMED", source="user")
         else:
-            kind, dom, title = "fact", "observer/entities", n["name"]
-            body = "Known as: %s." % ", ".join([n["name"]] + n.get("aliases", []))
-        bid = bp_id(kind, dom, title)
-        idmap[nid] = bid
-        nodes.append({"id": bid, "kind": kind, "domain": dom, "title": title, "body": body,
-                      "confidence": "stated" if n.get("source", "user") == "user" else "observed",
-                      "sensitivity": sensitivity,
-                      "provenance": [{"type": "session", "ref": "ai-observer " + nid, "date": n.get("created", t)[:7]}]})
-        ledger.append({"seq": len(ledger) + 1, "at": t, "op": "retire" if n.get("status") in ("REJECTED", "SUPERSEDED", "RETIRED")
-                       else "add", "node": bid, "note": "ai-observer %s %s" % (nid, n.get("status", ""))})
-    rels = {"supersedes": "replaces", "confusable_with": "related"}
-    for e in g["edges"]:
-        if e["src"] in idmap and e["dst"] in idmap:
-            edges.append({"from": idmap[e["src"]], "to": idmap[e["dst"]], "rel": rels.get(e["rel"], "related")})
-    for nid, n in g["nodes"].items():
-        for eid in n.get("about", []):
-            if eid in idmap:
-                edges.append({"from": idmap[nid], "to": idmap[eid], "rel": "related"})
-    return {"format": "ai-blueprint", "version": "1.0", "id": "bp_observer_" + t[:10].replace("-", ""), "created": t,
-            "title": "AI Observer graph", "source": {"system": "ai-observer", "account_label": "observer",
-                                                     "surfaces": ["session"]},
-            "scope": {"included": ["observer/*"], "excluded": [], "gaps": []},
-            "nodes": nodes, "edges": edges, "ledger": ledger, "attachments": []}
+            n = dict(base, name=title, aliases=lower_list(texts(d, "aliases")), status="CONFIRMED")
+        row = compare_row({"ledger_id": pk["ledger_id"]}, "", n)
+        row["nid"] = ""
+        rows.append(row)
+    return rows
 
 
-LEDGER_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)\s*$")
+def take_lesson(g, r):
+    n, kind = r["n"], r["n"]["kind"]
+    if kind == "entity":
+        nid = ent_id(n["name"])
+    else:
+        letter = "L" if kind == "lesson" else "P"
+        g["counters"][letter] += 1
+        nid = "%s%d" % (letter, g["counters"][letter])
+    g["nodes"][nid] = n
+    return nid
+
+
+def import_pack(g, path, as_mine=False, write=False):
+    pk = lp.read_pack(path, TYPE)
+    g.setdefault("packs", {}); g.setdefault("review", []); g.setdefault("settled", [])
+    as_mine = as_mine or (pk["for"] == "me" and pk["ledger_id"] == g.get("ledger_id"))
+    name, i = pk["name"], 2
+    while name in g["packs"] and g["packs"][name]["ledger_id"] != pk["ledger_id"]:
+        name, i = "%s %d" % (pk["name"], i), i + 1
+    pk["name"] = name
+    whole = pk["carry"].get("graph")
+    if as_mine and not g["nodes"] and isinstance(whole, dict) and whole.get("schema") == "ai-observer/2" and not pk["changed"]:
+        if not write:
+            return "PACK %s: your whole record, %d entries, level %d. This ledger is empty, so it comes back as it was.\n(nothing changed yet: run again with --write)" % (
+                name, len(whole["nodes"]), level(whole["xp"]))
+        g.clear()
+        g.update(whole)
+        return "your record is back: %d entries, level %d\nwritten" % (len(g["nodes"]), level(g["xp"]))
+    rows = read_lessons(pk, as_mine)
+    p = lp.plan([compare_row(g, i, n) for i, n in g["nodes"].items()], rows, g["settled"])
+    text = lp.describe(pk, p, named)
+    if pk["for"] == "me" and not as_mine:
+        text += "\n  This pack was made by its owner for their own next account. If that is you, add --as-mine."
+    if not write:
+        return text + "\n(nothing changed yet: show this to the user, then run again with --write)"
+    where = {}
+    for r, _ in p["add"]:
+        where[r["id"]] = take_lesson(g, r)
+    for r, cur in p["update"]:
+        old, new = cur["n"], r["n"]
+        if old["kind"] == "lesson":
+            old.setdefault("versions", []).append(dict(snapshot(old), at=old.get("updated", now()), reason="newer version from " + pk["name"]))
+            old.update({f: new[f] for f in ("triggers", "mistake", "rule", "updated")})
+            if old.get("their_guard"):
+                old["their_guard"] = new.get("their_guard", new["guard"])
+            else:
+                old["guard"] = new["guard"]
+        else:
+            old.update({f: new[f] for f in ("text", "name", "aliases", "triggers", "updated") if f in new})
+        where[r["id"]] = cur["nid"]
+    for r, cur in p["same"]:
+        if cur:
+            where[r["id"]] = cur["nid"]
+    for r, cur, why in p["review"]:
+        against = where.get(cur["id"]) or cur["nid"]
+        if not any(x["id"] == r["id"] and x["against"] == against for x in g["review"]):
+            g["review"].append({"incoming": r["n"], "against": against, "why": why, "id": r["id"], "print": lp.fingerprint(r["same"])[:16]})
+    if as_mine:
+        for e in pk["edges"]:
+            a, b = where.get(e["from"]), where.get(e["to"])
+            if not a or not b:
+                continue
+            if e["rel"] == "part_of" and g["nodes"][a]["kind"] == "lesson":
+                g["nodes"][a]["about"] = sorted(set(g["nodes"][a].get("about", [])) | {b})
+            elif e["rel"] == "related" and not any(x["rel"] == "confusable_with" and {x["src"], x["dst"]} == {a, b} for x in g["edges"]):
+                g["edges"].append({"src": a, "rel": "confusable_with", "dst": b, "at": now()})
+            elif e["rel"] == "replaces" and not any(x["rel"] == "supersedes" and (x["src"], x["dst"]) == (a, b) for x in g["edges"]):
+                g["edges"].append({"src": a, "rel": "supersedes", "dst": b, "at": now()})
+    else:
+        g["packs"][pk["name"]] = {"ledger_id": pk["ledger_id"], "at": now()[:10], "licence": pk["licence"]}
+    g["events"].append({"type": "import", "id": "", "at": now(), "xp": 0, "note": "%s: %d new" % (pk["name"], len(p["add"]))})
+    if p["review"]:
+        text += "\nDecide the open ones with: observer.py review"
+    return text + "\nwritten"
+
+
+def review(g, n=None, choice=None):
+    waiting = g.setdefault("review", [])
+    if n is None:
+        out = []
+        for i, x in enumerate(waiting, 1):
+            cur, inc = g["nodes"].get(x["against"], {}), x["incoming"]
+            out.append("%d. %s" % (i, x["why"]))
+            out.append("   yours  %s [%s] %s" % (x["against"], cur.get("guard", ""), cur.get("rule") or cur.get("text") or cur.get("name", "gone")))
+            out.append("   theirs (%s) [%s] %s" % (inc.get("from", "your other account"), inc.get("their_guard") or inc.get("guard", ""),
+                                                  inc.get("rule") or inc.get("text") or inc.get("name")))
+        return "\n".join(out + ["Decide: observer.py review N mine|theirs|both"]) if out else "nothing to decide"
+    if not 1 <= n <= len(waiting) or choice not in ("mine", "theirs", "both"):
+        raise ValueError("review N mine|theirs|both, with N from the list")
+    x = waiting.pop(n - 1)
+    g.setdefault("settled", []).append([x["id"], x["print"]])
+    inc, cur = x["incoming"], g["nodes"].get(x["against"])
+    if choice == "both" or not cur:
+        if choice != "mine":
+            take_lesson(g, {"n": inc})
+    elif choice == "theirs" and cur["kind"] == "lesson":
+        cur.setdefault("versions", []).append(dict(snapshot(cur), at=cur.get("updated", now()), reason="replaced by the version from " + inc.get("from", "another account")))
+        cur.update(rule=inc["rule"], triggers=sorted(set(cur["triggers"]) | set(inc["triggers"])), updated=now(), edited=True)
+    elif choice == "theirs":
+        cur.update({f: inc[f] for f in ("text", "name", "triggers", "aliases") if f in inc})
+    return "settled: %s. It will not be asked again." % choice
+
+
+def forget(g, name):
+    packs = g.setdefault("packs", {})
+    if name not in packs:
+        raise ValueError("no pack called %s. Imported: %s" % (name, ", ".join(packs) or "none"))
+    inside = [i for i, n in g["nodes"].items() if n.get("from") == name]
+    kept = [i for i in inside if g["nodes"][i].get("edited") or g["nodes"][i].get("saves")]
+    gone = [i for i in inside if i not in kept]
+    for i in gone:
+        del g["nodes"][i]
+    g["edges"] = [e for e in g["edges"] if e["src"] in g["nodes"] and e["dst"] in g["nodes"]]
+    g["review"] = [x for x in g.get("review", []) if x["incoming"].get("from") != name and x["against"] in g["nodes"]]
+    del packs[name]
+    return "%d lessons from %s taken out%s" % (len(gone), name, "; kept because you changed them or they saved you: " + ", ".join(kept) if kept else "")
+
+
+def to_ledger(g, prefix="- "):
+    """The memory file lines. import-ledger reads them back; what that format has no room for (versions, project
+    names, superseded lessons) stays in the graph store only."""
+    clean = lambda s: re.sub(r"\s*\|\s*", " / ", str(s)).strip()
+    st = stats(g)
+    out = ["ledger: " + ledger_id(g), "xp: %d" % g["xp"], "proposals: a%d d%d" % (st["accepted"], st["proposals"] - st["accepted"])]
+    if g.get("autonomy", "auto") != "auto":
+        out.append("autonomy: " + g["autonomy"])
+    for i, n in g["nodes"].items():
+        if n["kind"] == "lesson" and n["status"] in ACTIVE:
+            marks = [n[f] for f in ("their_guard",) if n.get(f)] + ["changed"] * bool(n.get("edited"))
+            came = " | from %s (%s:%s%s)" % (clean(n["from"]), n["author"], n["local"], "".join(", " + w for w in marks)) if n.get("from") else ""
+            out.append("%s | %s | %s | %s | %s | s%d r%d | %s%s" % (i, n["guard"], clean("; ".join(n["triggers"])), clean(n["mistake"]) or "not told",
+                                                                   clean(n["rule"]), n.get("saves", 0), n.get("relapses", 0), (n.get("updated") or now())[:10], came))
+        elif n["kind"] == "pattern" and n["status"] in ACTIVE:
+            out.append("%s | pattern | %s | %s" % (i, clean("; ".join(n["triggers"])), clean(n["text"])))
+    for name, v in g.get("packs", {}).items():
+        out.append("pack: %s (%s) %s" % (clean(name), v["ledger_id"], v["at"]))
+    return "\n".join(prefix + x for x in out) + "\n"
+
+
+LEDGER_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(L\d+) \| (\w+) \| (.*?) \| (.*?) \| (.*?) \| s(\d+) r(\d+) \| (\d{4}-\d\d-\d\d)(?: \| from (.+?) \(([\w-]+):(\w+)((?:, \w+)*)\))?\s*$")
 PATTERN_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?(P\d+) \| pattern \| (.*?) \| (.*?)\s*$")
 XP_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?xp:\s*(\d+)")
 PROPOSALS_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?proposals:\s*a(\d+)\s+d(\d+)")
+ID_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?ledger:\s*([\w-]+)\s*$")
+PACK_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?pack:\s*(.+?) \(([\w-]*)\) (\d{4}-\d\d-\d\d)\s*$")
 AUTONOMY_LINE = re.compile(r"^(?:-\s*(?:\[\w+\]\s*)?)?autonomy:\s*([a-z-]+)")
 
 
 def import_ledger(g, path):
-    """Read a ledger file (0.1 format, or the memory file format with '- [stated] ' in front of each line)."""
-    ops, counts, xp, proposals, pin = [], [], None, None, None
+    """Read a ledger file (0.1 format, or the memory file format with '- [stated] ' in front of each line).
+    Into an empty graph the lessons keep their numbers, so L12 stays L12."""
+    ops, facts, xp, proposals, pin, lid_, packs = [], [], None, None, None, None, {}
+    fresh = not any(n["kind"] != "entity" for n in g["nodes"].values())
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             s = line.strip()
             m, p, x = LEDGER_LINE.match(s), PATTERN_LINE.match(s), XP_LINE.match(s)
-            pr, au = PROPOSALS_LINE.match(s), AUTONOMY_LINE.match(s)
+            pr, au, idl, pk = PROPOSALS_LINE.match(s), AUTONOMY_LINE.match(s), ID_LINE.match(s), PACK_LINE.match(s)
             if pr:
                 proposals = (int(pr.group(1)), int(pr.group(2)))
             if au and au.group(1) in AUTONOMY:
                 pin = au.group(1)
+            if idl:
+                lid_ = idl.group(1)
+            if pk:
+                packs[pk.group(1)] = {"ledger_id": pk.group(2), "at": pk.group(3), "licence": ""}
             if m:
-                _, guard, trig, mistake, rule, sv, rl, _ = m.groups()
+                num, guard, trig, mistake, rule, sv, rl, day, came, author, local, marks = m.groups()
                 ops.append({"op": "record", "guard": guard if guard in GUARDS else "ask", "mistake": mistake,
                             "rule": rule, "triggers": [t.strip() for t in trig.split(";") if t.strip()]})
-                counts.append((int(sv), int(rl)))
+                fact = {"saves": int(sv), "relapses": int(rl), "updated": day}
+                if came:
+                    marks = [w for w in marks.split(", ") if w]
+                    fact.update({"from": came, "author": author, "local": local, "source": "imported",
+                                 "status": "CONFIRMED" if int(sv) >= 2 else "INFERRED", "edited": "changed" in marks,
+                                 "their_guard": next((w for w in marks if w in GUARDS), guard)})
+                    if mistake == "not told":
+                        fact["mistake"] = ""
+                facts.append((num, fact))
             elif p:
                 ops.append({"op": "pattern", "triggers": [t.strip() for t in p.group(2).split(";") if t.strip()],
                             "text": p.group(3)})
+                facts.append((p.group(1), {}))
             elif x:
                 xp = int(x.group(1))
     ok, log = execute(g, ops) if ops else (True, [])
     if ok:
-        recorded = [l.split()[1] for l in log if l.startswith("record ")]
-        for lid, (sv, rl) in zip(recorded, counts):
-            g["nodes"][lid]["saves"], g["nodes"][lid]["relapses"] = sv, rl
+        made = [l.split()[1] for l in log if l.startswith(("record ", "pattern "))]
+        for nid, (num, fact) in zip(made, facts):
+            g["nodes"][nid].update(fact)
+        if fresh and len({num for num, _ in facts}) == len(facts):
+            new = dict(zip(made, (num for num, _ in facts)))
+            g["nodes"] = {new.get(i, i): n for i, n in g["nodes"].items()}
+            for ev in g["events"]:
+                ev["id"] = new.get(ev.get("id"), ev.get("id"))
+            for letter in "LP":
+                g["counters"][letter] = max([int(i[1:]) for i in new.values() if i[0] == letter] + [0])
         if xp is not None:
             g["xp"] = xp
         if proposals:
@@ -665,6 +964,10 @@ def import_ledger(g, path):
             g["events"] += [{"type": "decline", "id": "", "at": t, "xp": 0} for _ in range(proposals[1])]
         if pin:
             g["autonomy"] = pin
+        if lid_ and (fresh or not g.get("ledger_id")):
+            g["ledger_id"] = lid_
+        if packs:
+            g["packs"] = dict(packs, **g.get("packs", {}))
     return ok, log
 
 
@@ -929,6 +1232,42 @@ def serve_http(store, host, port, token, persona_dir=None, public_url=None):
 
 # ------------------------------------------------------------------ command line
 
+def sharing(store, g, a):
+    if a.cmd == "share":
+        general = {}
+        if a.general:
+            with open(a.general, encoding="utf-8") as fh:
+                general = json.load(fh)
+        ids = [i.strip() for i in a.ids.split(",") if i.strip()]
+        had = g.get("ledger_id")
+        pack, text, problems = share(g, a.name, a.audience, ids, general, a.names.split(","), a.licence, a.note)
+        if not had:
+            store.save()
+        print(text)
+        if problems:
+            raise ValueError("this must not leave: " + "; ".join(problems) if pack else "; ".join(problems))
+        if a.write:
+            with open(a.write, "w", encoding="utf-8") as fh:
+                json.dump(pack, fh, indent=1, ensure_ascii=False)
+            print("written to " + a.write)
+        else:
+            print("(nothing written yet: let the user read this, then run again with --write FILE)")
+        return 0
+    if a.cmd == "import":
+        text, changed = import_pack(g, a.file, a.as_mine, a.write), a.write
+    elif a.cmd == "review":
+        text, changed = review(g, a.n, a.choice), a.n is not None
+    elif a.cmd == "forget":
+        text, changed = forget(g, a.pack), True
+    else:
+        text, changed = "\n".join("%s  imported %s  %d lessons" % (k, v["at"], sum(1 for n in g["nodes"].values() if n.get("from") == k))
+                                  for k, v in g.get("packs", {}).items()) or "no packs imported", False
+    if changed:
+        store.save()
+    print(text)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--home", default=os.environ.get("OBSERVER_HOME", "~/.observer"))
@@ -943,6 +1282,20 @@ def main():
     s = sub.add_parser("export"); s.add_argument("--out", default="observer.blueprint.json")
     s.add_argument("--sensitivity", default="internal", choices=["personal", "internal", "public"])
     sub.add_parser("import-ledger").add_argument("file")
+    sub.add_parser("ledger").add_argument("--out")
+    sub.choices["ledger"].add_argument("--prefix", default="- ", help="what each line starts with, such as '- [stated] '")
+    s = sub.add_parser("share")
+    s.add_argument("--for", dest="audience", choices=["others", "me"], required=True)
+    s.add_argument("--name", required=True)
+    s.add_argument("--ids", default="", help="lessons to share with others, such as L2,L5")
+    s.add_argument("--general", help='JSON file: {"L2": {"rule": "...", "triggers": ["..."]}}, the wording for others')
+    s.add_argument("--names", default="", help="names to take out, separated by commas")
+    s.add_argument("--licence", default=""); s.add_argument("--note", default=""); s.add_argument("--write", metavar="FILE")
+    s = sub.add_parser("import"); s.add_argument("file")
+    s.add_argument("--as-mine", action="store_true"); s.add_argument("--write", action="store_true")
+    s = sub.add_parser("review"); s.add_argument("n", nargs="?", type=int); s.add_argument("choice", nargs="?", choices=["mine", "theirs", "both"])
+    sub.add_parser("packs")
+    sub.add_parser("forget").add_argument("pack")
     s = sub.add_parser("compact"); s.add_argument("--cap", type=int, default=CAP_LESSONS); s.add_argument("--write", action="store_true")
     s = sub.add_parser("serve")
     s.add_argument("--http", type=int, metavar="PORT", help="serve MCP and REST over HTTP instead of stdio")
@@ -1033,6 +1386,22 @@ def main():
             with open(a.out, "w", encoding="utf-8") as fh:
                 json.dump(export(g, a.sensitivity), fh, indent=1, ensure_ascii=False)
             print("exported %d nodes to %s" % (len(g["nodes"]), a.out))
+        elif a.cmd == "ledger":
+            had = g.get("ledger_id")
+            text = to_ledger(g, a.prefix)
+            if not had:
+                store.save()                             # the ledger's name is made once and kept
+            if a.out:
+                with open(a.out, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+                print("%d lines written to %s" % (text.count("\n"), a.out))
+            else:
+                print(text, end="")
+        elif a.cmd in ("share", "import", "review", "forget", "packs"):
+            try:
+                sys.exit(sharing(store, g, a))
+            except (ValueError, OSError) as exc:
+                sys.exit("not done: %s" % exc)
         elif a.cmd == "import-ledger":
             ok, log = import_ledger(g, a.file)
             if ok:

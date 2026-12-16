@@ -51,7 +51,7 @@ atlas.py map observer.blueprint.json skills=path/to/skills --out atlas
 atlas.py merge mine.blueprint.json observer.blueprint.json --plan plan.md
 ```
 
-Lessons export as `casebook` nodes, patterns and entities as `fact` nodes, supersedes as `replaces` edges.
+Lessons export as `casebook` nodes, patterns and entities as `fact` nodes, supersedes as `replaces` edges. Ids come from the words of a lesson, so the same lesson from two accounts is one node. `export` holds everything; to give lessons to someone else use `share` (`ops.md`, Packs).
 
 ## Files
 
