@@ -1,6 +1,6 @@
 {
  "schema": "ai-observer/2",
- "created": "2026-12-16T19:15:48Z",
+ "created": "2026-12-08T13:11:17Z",
  "nodes": {
   "e:billing-api": {
    "kind": "entity",
@@ -9,7 +9,7 @@
     "billing"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:web-app": {
    "kind": "entity",
@@ -18,7 +18,7 @@
     "web"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:docs-site": {
    "kind": "entity",
@@ -27,7 +27,7 @@
     "docs"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:mobile-app": {
    "kind": "entity",
@@ -36,7 +36,7 @@
     "mobile"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:data-pipeline": {
    "kind": "entity",
@@ -45,7 +45,7 @@
     "data"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:auth-service": {
    "kind": "entity",
@@ -54,7 +54,7 @@
     "auth"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:design-system": {
    "kind": "entity",
@@ -63,7 +63,7 @@
     "design"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:marketing-site": {
    "kind": "entity",
@@ -72,7 +72,7 @@
     "marketing"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:cli-tool": {
    "kind": "entity",
@@ -81,7 +81,7 @@
     "cli"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:infra": {
    "kind": "entity",
@@ -90,7 +90,7 @@
     "infra"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:analytics": {
    "kind": "entity",
@@ -99,7 +99,7 @@
     "analytics"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "e:search-service": {
    "kind": "entity",
@@ -108,7 +108,7 @@
     "search"
    ],
    "status": "CONFIRMED",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "L1": {
    "kind": "lesson",
@@ -126,8 +126,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L2": {
    "kind": "lesson",
@@ -145,8 +145,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L3": {
    "kind": "lesson",
@@ -164,8 +164,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L4": {
    "kind": "lesson",
@@ -183,8 +183,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L5": {
    "kind": "lesson",
@@ -202,8 +202,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L6": {
    "kind": "lesson",
@@ -221,8 +221,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L7": {
    "kind": "lesson",
@@ -240,8 +240,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L8": {
    "kind": "lesson",
@@ -259,8 +259,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L9": {
    "kind": "lesson",
@@ -278,8 +278,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L10": {
    "kind": "lesson",
@@ -297,8 +297,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L11": {
    "kind": "lesson",
@@ -316,8 +316,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L12": {
    "kind": "lesson",
@@ -335,8 +335,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L13": {
    "kind": "lesson",
@@ -354,8 +354,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L14": {
    "kind": "lesson",
@@ -373,8 +373,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L15": {
    "kind": "lesson",
@@ -392,8 +392,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L16": {
    "kind": "lesson",
@@ -411,8 +411,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L17": {
    "kind": "lesson",
@@ -430,8 +430,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L18": {
    "kind": "lesson",
@@ -449,8 +449,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L19": {
    "kind": "lesson",
@@ -468,8 +468,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L20": {
    "kind": "lesson",
@@ -487,8 +487,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L21": {
    "kind": "lesson",
@@ -506,8 +506,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L22": {
    "kind": "lesson",
@@ -525,8 +525,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L23": {
    "kind": "lesson",
@@ -544,8 +544,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L24": {
    "kind": "lesson",
@@ -563,8 +563,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L25": {
    "kind": "lesson",
@@ -582,8 +582,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L26": {
    "kind": "lesson",
@@ -601,8 +601,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L27": {
    "kind": "lesson",
@@ -620,8 +620,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L28": {
    "kind": "lesson",
@@ -639,8 +639,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L29": {
    "kind": "lesson",
@@ -658,8 +658,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L30": {
    "kind": "lesson",
@@ -677,8 +677,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L31": {
    "kind": "lesson",
@@ -696,8 +696,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L32": {
    "kind": "lesson",
@@ -715,8 +715,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L33": {
    "kind": "lesson",
@@ -734,8 +734,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L34": {
    "kind": "lesson",
@@ -753,8 +753,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L35": {
    "kind": "lesson",
@@ -772,8 +772,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L36": {
    "kind": "lesson",
@@ -791,8 +791,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L37": {
    "kind": "lesson",
@@ -810,8 +810,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L38": {
    "kind": "lesson",
@@ -829,8 +829,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L39": {
    "kind": "lesson",
@@ -848,8 +848,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L40": {
    "kind": "lesson",
@@ -867,8 +867,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L41": {
    "kind": "lesson",
@@ -886,8 +886,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L42": {
    "kind": "lesson",
@@ -905,8 +905,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L43": {
    "kind": "lesson",
@@ -924,8 +924,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L44": {
    "kind": "lesson",
@@ -943,8 +943,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L45": {
    "kind": "lesson",
@@ -962,8 +962,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L46": {
    "kind": "lesson",
@@ -981,8 +981,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L47": {
    "kind": "lesson",
@@ -1000,8 +1000,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L48": {
    "kind": "lesson",
@@ -1019,8 +1019,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L49": {
    "kind": "lesson",
@@ -1038,8 +1038,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L50": {
    "kind": "lesson",
@@ -1057,8 +1057,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L51": {
    "kind": "lesson",
@@ -1076,8 +1076,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L52": {
    "kind": "lesson",
@@ -1095,8 +1095,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L53": {
    "kind": "lesson",
@@ -1114,8 +1114,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L54": {
    "kind": "lesson",
@@ -1133,8 +1133,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L55": {
    "kind": "lesson",
@@ -1152,8 +1152,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L56": {
    "kind": "lesson",
@@ -1171,8 +1171,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L57": {
    "kind": "lesson",
@@ -1190,8 +1190,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L58": {
    "kind": "lesson",
@@ -1209,8 +1209,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L59": {
    "kind": "lesson",
@@ -1228,8 +1228,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L60": {
    "kind": "lesson",
@@ -1247,8 +1247,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L61": {
    "kind": "lesson",
@@ -1266,8 +1266,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L62": {
    "kind": "lesson",
@@ -1285,8 +1285,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L63": {
    "kind": "lesson",
@@ -1304,8 +1304,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L64": {
    "kind": "lesson",
@@ -1323,8 +1323,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L65": {
    "kind": "lesson",
@@ -1342,8 +1342,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L66": {
    "kind": "lesson",
@@ -1361,8 +1361,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L67": {
    "kind": "lesson",
@@ -1380,8 +1380,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L68": {
    "kind": "lesson",
@@ -1399,8 +1399,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L69": {
    "kind": "lesson",
@@ -1418,8 +1418,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L70": {
    "kind": "lesson",
@@ -1437,8 +1437,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L71": {
    "kind": "lesson",
@@ -1456,8 +1456,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L72": {
    "kind": "lesson",
@@ -1475,8 +1475,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L73": {
    "kind": "lesson",
@@ -1494,8 +1494,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L74": {
    "kind": "lesson",
@@ -1513,8 +1513,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L75": {
    "kind": "lesson",
@@ -1532,8 +1532,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L76": {
    "kind": "lesson",
@@ -1551,8 +1551,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L77": {
    "kind": "lesson",
@@ -1570,8 +1570,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L78": {
    "kind": "lesson",
@@ -1589,8 +1589,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L79": {
    "kind": "lesson",
@@ -1608,8 +1608,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "L80": {
    "kind": "lesson",
@@ -1627,8 +1627,8 @@
    "saves": 0,
    "relapses": 0,
    "versions": [],
-   "created": "2026-12-16T19:15:48Z",
-   "updated": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z",
+   "updated": "2026-12-08T13:11:17Z"
   },
   "P1": {
    "kind": "pattern",
@@ -1638,7 +1638,7 @@
    ],
    "status": "CONFIRMED",
    "source": "user",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   },
   "P2": {
    "kind": "pattern",
@@ -1648,7 +1648,7 @@
    ],
    "status": "CONFIRMED",
    "source": "user",
-   "created": "2026-12-16T19:15:48Z"
+   "created": "2026-12-08T13:11:17Z"
   }
  },
  "edges": [
@@ -1656,512 +1656,512 @@
    "src": "e:docs-site",
    "rel": "confusable_with",
    "dst": "e:marketing-site",
-   "at": "2026-12-16T19:15:48Z"
+   "at": "2026-12-08T13:11:17Z"
   },
   {
    "src": "e:web-app",
    "rel": "confusable_with",
    "dst": "e:mobile-app",
-   "at": "2026-12-16T19:15:48Z"
+   "at": "2026-12-08T13:11:17Z"
   }
  ],
  "events": [
   {
    "type": "record",
    "id": "L1",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L2",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L3",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L4",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L5",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L6",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L7",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L8",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L9",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L10",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L11",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L12",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L13",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L14",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L15",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L16",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L17",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L18",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L19",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L20",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L21",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L22",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L23",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L24",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L25",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L26",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L27",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L28",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L29",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L30",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L31",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L32",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L33",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L34",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L35",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L36",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L37",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L38",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L39",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L40",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L41",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L42",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L43",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L44",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L45",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L46",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L47",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L48",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L49",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L50",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L51",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L52",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L53",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L54",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L55",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L56",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L57",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L58",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L59",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L60",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L61",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L62",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L63",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L64",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L65",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L66",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L67",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L68",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L69",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L70",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L71",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L72",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L73",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L74",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L75",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L76",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L77",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L78",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L79",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "record",
    "id": "L80",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 10
   },
   {
    "type": "pattern",
    "id": "P1",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 4
   },
   {
    "type": "pattern",
    "id": "P2",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 4
   },
   {
    "type": "level_up",
    "id": "",
-   "at": "2026-12-16T19:15:48Z",
+   "at": "2026-12-08T13:11:17Z",
    "xp": 0,
    "note": "7"
   }
@@ -2172,6 +2172,5 @@
  },
  "xp": 808,
  "streak": 0,
- "best_streak": 0,
- "autonomy": "auto"
+ "best_streak": 0
 }
