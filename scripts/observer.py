@@ -52,7 +52,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ledgerpack as lp  # noqa: E402
 
-VERSION = "2.4.0"
+VERSION = "2.4.1"
 TYPE = "ai-observer"
 GUARDS = ["note", "check", "ask", "stop"]
 ACTIVE = ("CONFIRMED", "INFERRED")

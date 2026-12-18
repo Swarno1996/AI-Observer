@@ -42,6 +42,8 @@ Changing a rule, setting or instruction: find every copy of it (saved skills, sc
 
 Sorting or searching for the user (categories, filters, search terms): build them from what the user actually chooses, such as their own picks, saves and applications, not only from your guesses. Check them against the user's latest choices each run.
 
+Removing something (a name, a project, personal data, an example) from a repo or document: search for every form it takes, its distinctive words, ideas, quotes and examples as well as its name, in the current files and in the history. Say it is gone only when that search comes back empty.
+
 Before saying something is missing, blocked or refused: confirm you used its exact name or id from a live list (repos, files, tasks), not from a note or from memory.
 
 ## Noticing a mistake

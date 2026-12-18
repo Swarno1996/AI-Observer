@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1, 17 December 2026
+
+- New rule while working: before saying something was removed from a repo or document, search for every form it takes (distinctive words, ideas, quotes, examples, not only its name), in the current files and in the history. A search for the name alone missed unnamed examples of the same thing.
+
 ## 2.4.0, 16 December 2026
 
 - Ledgers can be shared. `share` writes chosen lessons for others, in general words and without project names, patterns or the stories behind them, or the whole record for your own next account. `import` shows a plan first, then takes lessons in; `review` settles what two ledgers say differently, once; `packs` and `forget` list and remove what was imported.
